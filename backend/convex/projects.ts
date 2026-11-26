@@ -46,6 +46,7 @@ import {
   DbLayer,
   DbUnit,
   zDbLayer,
+  zDbUser
 } from "./schema";
 
 
@@ -916,6 +917,24 @@ export const deleteProjectLayerImage = zodMutation({
     await ctx.db.patch("projects", args.projectId, { lastUpdated: timestamp });
 
     return timestamp;
+  },
+});
+
+/// Mutation to change the language associated with a user.
+export const changeLanguage = zodMutation({
+  args: {
+    language: zDbUser.shape.language,
+  },
+  handler: async (ctx, args) => {
+    const userId = await authenticateUser(ctx);
+
+    await ctx.db.patch(
+      "users",
+      userId,
+      {
+        language: args.language,
+      },
+    );
   },
 });
 

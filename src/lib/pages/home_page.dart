@@ -60,7 +60,7 @@ class _HomePageState extends State<HomePage> {
             });
           case 1:
             return cupertino.CupertinoTabView(builder: (context) {
-              return cupertino.CupertinoPageScaffold(child: LanguagesPage());
+              return cupertino.CupertinoPageScaffold(child: LanguagesPage(language: "English"));
             });
           case 2:
             return cupertino.CupertinoTabView(builder: (context) {

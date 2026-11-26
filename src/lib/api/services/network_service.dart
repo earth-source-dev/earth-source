@@ -1240,4 +1240,17 @@ class NetworkService {
   {
     throw UnimplementedError();
   }
+
+  Future<void> setLanguage(String language) async
+  {
+    final client = _getClient();
+
+    await client.mutation(
+      name: "projects:changeLanguage",
+      args: {
+        'language': language
+      },
+    );
+  }
+
 }
