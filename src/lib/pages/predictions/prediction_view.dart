@@ -241,7 +241,7 @@ class _PredictionViewState extends State<PredictionView> {
     return DefaultTabController(
         length: 2,
         child: Scaffold(
-          body: Column(
+          body: ListView(
             children: [
               Padding(
                 padding: EdgeInsetsGeometry.all(5.0),
@@ -342,11 +342,12 @@ class _PredictionViewState extends State<PredictionView> {
                   Tab(text: 'Text View'),
                 ],
               ),
-              Expanded(
+              SizedBox(
+                height: MediaQuery.of(context).size.height * 0.75,
                 child: TabBarView(
                   children: [
                     SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.75,
+                      height: MediaQuery.of(context).size.height * 0.9,
                       child: FutureBuilder(
                         future: loadPredictionData(),
                         builder: (
@@ -374,7 +375,7 @@ class _PredictionViewState extends State<PredictionView> {
                       ),
                     ),
                     SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.75,
+                      height: MediaQuery.of(context).size.height * 0.9,
                       child: FutureBuilder(
                         future: loadPredictionData(),
                         builder: (
