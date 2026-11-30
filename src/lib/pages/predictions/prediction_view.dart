@@ -192,6 +192,8 @@ class _PredictionViewState extends State<PredictionView> {
       }
     }
 
+    setState(() => widget.predictionJob);
+
     return (predictionPoints, predictionValues, imageContents);
   }
 
