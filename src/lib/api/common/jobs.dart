@@ -56,7 +56,7 @@ abstract class Job
   ) async
   {
     NetworkService networkService = await NetworkService.getInstance();
-    networkService.watchPredictionJobStatus(projectId, id, callback);
+    void Function() cancel = await networkService.watchPredictionJobStatus(projectId, id, callback);
   }
 
   /// Setter function to change the status of a job.
@@ -91,7 +91,10 @@ class PredictionJob extends Job
   /// Model id if a newly trained model is being used (defaults to base model if 
   /// empty).
   final String? modelId;
+  /// Data assignments for the layer the predictions is being run over.
   final Map<String, String?> dataAssignments;
+
+  final List<List<double>> _predictionResults = [];
 
   PredictionJob({
     required super.id,
@@ -114,7 +117,8 @@ class PredictionJob extends Job
   /// TODO: make this not required projectId
   Future<List<List<double>>> getResults(String projectId) async
   {
-    final List<List<double>> results = [];
+    if (_predictionResults.isNotEmpty) return _predictionResults;
+
     NetworkService networkService = await NetworkService.getInstance();
     if (status != JobStatus.complete) return [];
     assert(status == JobStatus.complete, "Job isn't complete.");
@@ -153,9 +157,9 @@ class PredictionJob extends Job
           parsedList.add(double.parse(splitLines[i][j]));
         }
       }
-      if (parsedList.length == 4) results.add(parsedList);
+      if (parsedList.length == 4) _predictionResults.add(parsedList);
     }
     
-    return results;
+    return _predictionResults;
   }
 }

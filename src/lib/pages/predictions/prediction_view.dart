@@ -25,20 +25,15 @@ class PredictionView extends StatefulWidget {
 
 /// The mutable state of the prediction view page.
 class _PredictionViewState extends State<PredictionView> {
-  /// List of job status strings corresponding to the JobStatus enum.
-  static const List<String> jobStatusList = [
-    "Starting", 
-    "Running", 
-    "Complete", 
-    "Failed"
-  ];
-
   /// Variable to store the updated name of the prediction, should the user
   /// change it.
   String changedName = "";
   /// Variable to store the updated description of the prediction, should the 
   /// user change it.
   String changedDescription = "";
+  /// The lowest threshold at which to display non-soil probabilities on the 
+  /// map and highlight them in the text-formatted predictions.
+  double probabilityThreshold = 0.5;
 
   /// Displays a pop-up dialogue box that allows the user to set a new name for
   /// the prediction job and changes the name of the job within the appropriate
@@ -164,6 +159,69 @@ class _PredictionViewState extends State<PredictionView> {
     );
   }
 
+  /// Allows the user to set the value of the probability threshold displayed
+  /// for this current prediction.
+  void setThreshold()
+  {
+    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          scrollable: true,
+          content: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Form(
+              key: formKey,
+              child: Column(
+                children: [
+                  TextFormField(
+                    initialValue: probabilityThreshold.toString(),
+                    decoration: const InputDecoration(
+                      labelText: 'Probability threshold:',
+                    ),
+                    validator: (String? value) {
+                      if (double.tryParse(value!) == null) {
+                        return 'Please enter a number for the threshold value.';
+                      }
+                      else if (
+                        double.parse(value) >= 1 || double.parse(value) < 0
+                      ) {
+                        return 'Please enter a value between 0 and 1.';
+                      }
+                      return null;
+                    },
+                    onSaved: (value) {
+                      setState(() {
+                          probabilityThreshold = double.parse(value!);
+                      });
+                    },
+                  )
+                ]
+              )
+            )
+          ),
+          actions: [
+            ElevatedButton(
+              child: Text("Set Threshold"),
+              onPressed: () {
+                final isValid = formKey.currentState!.validate();
+                if (isValid) {
+                  formKey.currentState!.save();
+                  Navigator.of(context).pop();
+                }
+                else {
+                  return;
+                }
+              }
+            ),
+          ],
+        );
+      }
+    );
+  }
+
   /// Loads both the image and the prediction results for display on the 
   /// prediction view page.
   Future<(List<coord_converter.UTMCoordinates>, List<double>, String)> 
@@ -179,6 +237,8 @@ class _PredictionViewState extends State<PredictionView> {
     final String imageContents = await widget.project
       .getLayerImage(widget.predictionJob.layerId);
 
+    // Extract coordinates and probabilities from the file data - coordinates
+    // are the first two columns in a row and probability is the third.
     if (results.isNotEmpty) {
       for (var i = 0; i < results.length; i++) {
         coord_converter.UTMCoordinates coords = coord_converter.UTMCoordinates(
@@ -192,12 +252,15 @@ class _PredictionViewState extends State<PredictionView> {
       }
     }
 
+    setState(() => widget.predictionJob);
+
     return (predictionPoints, predictionValues, imageContents);
   }
 
   /// Callback function which is called when the status of a prediction job 
   /// changes and sets the state of the page using the new status.
   void callback(api.JobStatus status) async {
+    print("Status changed to $status");
     final jobIndex = widget.project.predictions.indexWhere(
       (prediction) => prediction.id == widget.predictionJob.id);
     widget.project.predictions[jobIndex].setStatus(status);
@@ -233,22 +296,34 @@ class _PredictionViewState extends State<PredictionView> {
     return assignments.substring(0, assignments.length - 1);
   }
 
+  /*@override void initState() {
+    super.initState();
+    final jobIndex = widget.project.predictions.indexWhere(
+      (prediction) => prediction.id == widget.predictionJob.id);
+    widget.project.predictions[jobIndex].watchStatus(
+      widget.project.id, 
+      callback
+    );
+  }*/
+
   @override
   Widget build(BuildContext context) {
     String assignments = formatAssignments();
-    String jobStatus = jobStatusList[widget.predictionJob.status.index];
 
     return DefaultTabController(
         length: 2,
         child: Scaffold(
-          body: Column(
+          body: ListView(
             children: [
               Padding(
                 padding: EdgeInsetsGeometry.all(5.0),
                 child: FloatingActionButton(
-                  onPressed: () => Navigator.push(context, MaterialPageRoute<void>(
-                    builder: (context) => PredictionsPage(project: widget.project),
-                  )),
+                  onPressed: () => 
+                    Navigator.push(context, MaterialPageRoute<void>(
+                      builder: (context) => PredictionsPage(
+                        project: widget.project
+                      ),
+                    )),
                   child: const Icon(Icons.arrow_circle_left)
                 )
               ),
@@ -273,13 +348,65 @@ class _PredictionViewState extends State<PredictionView> {
                 ),
               ),
               Padding(
-                padding: EdgeInsetsGeometry.symmetric(vertical: 5.0, horizontal: 20.0),
-                child: Center(
-                  child: Text(
-                    "Status: $jobStatus",
-                    style: TextStyle(fontSize: 15, color: api.statusColors[widget.predictionJob.status.index])
-                  ),
+                padding: EdgeInsetsGeometry.symmetric(
+                  vertical: 5.0, 
+                  horizontal: 20.0
                 ),
+                child: Center(child: RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: "Status: ",
+                        style: TextStyle(
+                          fontSize: 15.0, 
+                          color: Color.fromARGB(255, 44, 57, 71),
+                          fontWeight: FontWeight.bold,
+                        )
+                      ),
+                      WidgetSpan(
+                        child: Icon(
+                          Icons.circle, 
+                          size: 16, 
+                          color: api.statusColors[
+                            widget.predictionJob.status.index
+                          ]
+                        ),
+                      ),
+                      TextSpan(
+                        text: 
+                        " ${api.statusList[widget.predictionJob.status.index]}",
+                        style: TextStyle(
+                          fontSize: 15.0, 
+                          color: Color.fromARGB(255, 44, 57, 71)
+                        )
+                      ),
+                    ],
+                  ),
+                )),
+              ),
+              Padding(
+                padding: EdgeInsetsGeometry.only(
+                  left: 20.0, 
+                  right: 20.0, 
+                  bottom: 5.0
+                ),
+                child: Center(
+                  child: RichText(
+                    text: TextSpan(
+                      style: TextStyle(
+                        fontSize: 15, 
+                        color: Color.fromARGB(255, 44, 57, 71)
+                      ),
+                      children: <TextSpan>[
+                        TextSpan(
+                          text: 'Assigned Data: ',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        TextSpan(text: assignments),
+                      ]
+                    )
+                  )
+                )
               ),
               Padding(
                 padding: EdgeInsetsGeometry.only(
@@ -296,10 +423,10 @@ class _PredictionViewState extends State<PredictionView> {
                       ),
                       children: <TextSpan>[
                         TextSpan(
-                          text: 'Assigned Data: ',
+                          text: 'Threshold: ',
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
-                        TextSpan(text: assignments),
+                        TextSpan(text: probabilityThreshold.toString()),
                       ]
                     )
                   )
@@ -336,17 +463,35 @@ class _PredictionViewState extends State<PredictionView> {
                   )
                 )
               ),
+              Padding(
+                padding: EdgeInsetsGeometry.symmetric(
+                  vertical: 5.0, 
+                  horizontal: 20.0
+                ),
+                child: SizedBox(
+                  height: 50.0,
+                  width: MediaQuery.of(context).size.width - 50,
+                  child: FloatingActionButton(
+                    onPressed: setThreshold,
+                    child: ButtonContent(
+                      icon: Icons.edit, 
+                      text: "Set Threshold"
+                    ),
+                  )
+                )
+              ),
               TabBar(
                 tabs: [
                   Tab(text: 'Map View'),
                   Tab(text: 'Text View'),
                 ],
               ),
-              Expanded(
+              SizedBox(
+                height: MediaQuery.of(context).size.height * 0.75,
                 child: TabBarView(
                   children: [
                     SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.75,
+                      height: MediaQuery.of(context).size.height * 0.9,
                       child: FutureBuilder(
                         future: loadPredictionData(),
                         builder: (
@@ -369,12 +514,12 @@ class _PredictionViewState extends State<PredictionView> {
                                 predictionValues: snapshot.data!.$2, 
                                 imageFile: snapshot.data!.$3,
                                 corners: widget.project.corners,
-                                threshold: 0.3
+                                threshold: probabilityThreshold
                               )
                       ),
                     ),
                     SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.75,
+                      height: MediaQuery.of(context).size.height * 0.9,
                       child: FutureBuilder(
                         future: loadPredictionData(),
                         builder: (
@@ -386,14 +531,18 @@ class _PredictionViewState extends State<PredictionView> {
                           )> snapshot
                         ) 
                         => !snapshot.hasData
-                          ? Center(child: Text("Prediction data failed to load."))
+                          ? Center(child: Text(
+                              "Prediction data failed to load."
+                            ))
                           : snapshot.data!.$1.isEmpty 
-                            ? Center(child: Text("No predictions to display at the moment!"))
+                            ? Center(child: Text(
+                                "No predictions to display at the moment!"
+                              ))
                             : 
                               visualizer.TextDisplay(
                                 predictionCoords: snapshot.data!.$1, 
                                 predictionValues: snapshot.data!.$2,  
-                                threshold: 0.3
+                                threshold: probabilityThreshold
                               )
                       ),
                     ),
