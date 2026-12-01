@@ -440,7 +440,7 @@ Future<void> _showFileDownloadModal(
                 ),
                 child: FloatingActionButton(
                   tooltip: "Back",
-                  onPressed: () => Navigator.of(pageContext).pop(),
+                  onPressed: () => Navigator.of(context).pop(),
                   child: const Icon(Icons.arrow_circle_left)
                 )
               ),
