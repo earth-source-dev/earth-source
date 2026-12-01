@@ -56,7 +56,7 @@ abstract class Job
   ) async
   {
     NetworkService networkService = await NetworkService.getInstance();
-    networkService.watchPredictionJobStatus(projectId, id, callback);
+    void Function() cancel = await networkService.watchPredictionJobStatus(projectId, id, callback);
   }
 
   /// Setter function to change the status of a job.

@@ -300,39 +300,39 @@ class TextDisplay extends StatelessWidget
           surfaceTintColor: Color.fromARGB(255, 84, 122, 149),
           child: Padding(
             padding: const .all(10.0),
-            child:
-          SizedBox(
-            height: 75, 
-            child: Column(
-              crossAxisAlignment: .start,
-              children: <Widget>[
-                Text(
-                  "X Coordinate: ${predictionCoords[index].x}",
-                  maxLines: 1,
-                  overflow: .ellipsis,
-                  style: TextStyle(fontWeight: .bold, fontSize: 15),
-                ),
-                Text(
-                  "Y Coordinate: ${predictionCoords[index].y}",
-                  maxLines: 1,
-                  overflow: .ellipsis,
-                  style: TextStyle(fontWeight: .bold, fontSize: 15),
-                ),
-                Text(
-                  "Non-soil Probability: ${predictionValues[index]}",
-                  maxLines: 1,
-                  overflow: .ellipsis,
-                  style: TextStyle(
-                    fontWeight: .bold, 
-                    fontSize: 15,
-                    color: predictionValues[index] > threshold 
-                      ? Colors.red 
-                      : Color.fromARGB(255, 84, 122, 149)
+            child: SizedBox(
+              height: 75, 
+              child: Column(
+                crossAxisAlignment: .start,
+                children: <Widget>[
+                  Text(
+                    "X Coordinate: ${predictionCoords[index].x}",
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: TextStyle(fontWeight: .bold, fontSize: 15),
                   ),
-                ),
-              ],
+                  Text(
+                    "Y Coordinate: ${predictionCoords[index].y}",
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: TextStyle(fontWeight: .bold, fontSize: 15),
+                  ),
+                  Text(
+                    "Non-soil Probability: ${predictionValues[index]}",
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: TextStyle(
+                      fontWeight: .bold, 
+                      fontSize: 15,
+                      color: predictionValues[index] > threshold 
+                        ? Colors.red 
+                        : Color.fromARGB(255, 84, 122, 149)
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),),
+          ),
         );
       }
     );
