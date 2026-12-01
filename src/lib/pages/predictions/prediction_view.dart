@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../mapping/visualizer.dart' as visualizer;
+import '../../mapping/heat_palette.dart';
 import '../../api/api.dart' as api;
 import 'package:coordinate_converter/coordinate_converter.dart' as 
   coord_converter;
@@ -160,7 +161,9 @@ class _PredictionViewState extends State<PredictionView> {
   }
 
   /// Allows the user to set the value of the probability threshold displayed
-  /// for this current prediction.
+  /// for this current prediction. Additionally, validates the threshold by
+  /// checking that it's both a numerical value and falls within the bounds of 
+  /// 0 (inclusive) and 1 (exclusive).
   void setThreshold()
   {
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
@@ -260,13 +263,21 @@ class _PredictionViewState extends State<PredictionView> {
   /// Callback function which is called when the status of a prediction job 
   /// changes and sets the state of the page using the new status.
   void callback(api.JobStatus status) async {
-    print("Status changed to $status");
     final jobIndex = widget.project.predictions.indexWhere(
       (prediction) => prediction.id == widget.predictionJob.id);
     widget.project.predictions[jobIndex].setStatus(status);
+    widget.predictionJob.setStatus(status);
 
     setState(() {
       widget.predictionJob.setStatus(status);
+    });
+  }
+
+  /// Updates the page with the latest status of the current prediction job.
+  void refresh() async {
+    widget.predictionJob.getStatus(widget.project.id);
+    setState(() {
+      widget.predictionJob.status;
     });
   }
 
@@ -296,19 +307,10 @@ class _PredictionViewState extends State<PredictionView> {
     return assignments.substring(0, assignments.length - 1);
   }
 
-  /*@override void initState() {
-    super.initState();
-    final jobIndex = widget.project.predictions.indexWhere(
-      (prediction) => prediction.id == widget.predictionJob.id);
-    widget.project.predictions[jobIndex].watchStatus(
-      widget.project.id, 
-      callback
-    );
-  }*/
-
   @override
   Widget build(BuildContext context) {
     String assignments = formatAssignments();
+    double thresholdInterval = (1 - probabilityThreshold) / 5;
 
     return DefaultTabController(
         length: 2,
@@ -324,7 +326,16 @@ class _PredictionViewState extends State<PredictionView> {
                         project: widget.project
                       ),
                     )),
+                  tooltip: "Back",
                   child: const Icon(Icons.arrow_circle_left)
+                )
+              ),
+              Padding(
+                padding: EdgeInsetsGeometry.all(5.0),
+                child: FloatingActionButton(
+                  onPressed: refresh,
+                  tooltip: "Refresh",
+                  child: const Icon(Icons.refresh)
                 )
               ),
               Padding(
@@ -338,8 +349,75 @@ class _PredictionViewState extends State<PredictionView> {
                   )
                 ),
               ), 
+              Row(
+                children: [
+                  Padding(
+                    padding: EdgeInsetsGeometry.symmetric(
+                      vertical: 5.0, 
+                      horizontal: 20.0
+                    ),
+                    child: SizedBox(
+                      height: 50.0,
+                      width: (MediaQuery.of(context).size.width - 80) * 0.33,
+                      child: FloatingActionButton(
+                        tooltip: "Change Name",
+                        backgroundColor: Color.fromARGB(255, 84, 122, 149),
+                        foregroundColor: Color.fromARGB(255, 44, 57, 71),
+                        onPressed: renameJob,
+                        child: ButtonContent(
+                          icon: Icons.abc, 
+                          text: "Change Name"
+                        ),
+                      )
+                    )
+                  ),
+                  Padding(
+                    padding: EdgeInsetsGeometry.symmetric(
+                      vertical: 5.0
+                    ),
+                    child: SizedBox(
+                      height: 50.0,
+                      width: (MediaQuery.of(context).size.width - 80) * 0.33,
+                      child: FloatingActionButton(
+                        tooltip: "Change Description",
+                        foregroundColor: Color.fromARGB(255, 44, 57, 71),
+                        backgroundColor: Color.fromARGB(255, 84, 122, 149),
+                        onPressed: changeDescription,
+                        child: ButtonContent(
+                          icon: Icons.edit, 
+                          text: "Change Description"
+                        ),
+                      )
+                    )
+                  ),
+                  Padding(
+                    padding: EdgeInsetsGeometry.symmetric(
+                      vertical: 5.0, 
+                      horizontal: 20.0
+                    ),
+                    child: SizedBox(
+                      height: 50.0,
+                      width: (MediaQuery.of(context).size.width - 80) * 0.33,
+                      child: FloatingActionButton(
+                        tooltip: "Set Threshold",
+                        foregroundColor: Color.fromARGB(255, 44, 57, 71),
+                        backgroundColor: Color.fromARGB(255, 84, 122, 149),
+                        onPressed: setThreshold,
+                        child: ButtonContent(
+                          icon: Icons.adjust, 
+                          text: "Set Threshold"
+                        ),
+                      )
+                    )
+                  ),
+                ]
+              ),
               Padding(
-                padding: EdgeInsetsGeometry.symmetric(horizontal: 20.0),
+                padding: EdgeInsetsGeometry.only(
+                  left: 20.0, 
+                  right: 20.0, 
+                  top: 20.0
+                ),
                 child: Center(
                   child: Text(
                     widget.predictionJob.description,
@@ -411,8 +489,7 @@ class _PredictionViewState extends State<PredictionView> {
               Padding(
                 padding: EdgeInsetsGeometry.only(
                   left: 20.0, 
-                  right: 20.0, 
-                  bottom: 20.0
+                  right: 20.0
                 ),
                 child: Center(
                   child: RichText(
@@ -433,52 +510,162 @@ class _PredictionViewState extends State<PredictionView> {
                 )
               ),
               Padding(
-                padding: EdgeInsetsGeometry.symmetric(
-                  vertical: 5.0, 
-                  horizontal: 20.0
+                padding: EdgeInsetsGeometry.only(
+                  left: 20.0, 
+                  right: 20.0, 
+                  top: 5.0
                 ),
-                child: SizedBox(
-                  height: 50.0,
-                  width: MediaQuery.of(context).size.width - 50,
-                  child: FloatingActionButton(
-                    onPressed: renameJob,
-                    child: ButtonContent(icon: Icons.edit, text: "Change Name"),
-                  )
-                )
+                child: Center(
+                  child: Text(
+                    "Heatmap Color Ranges:",
+                    style: TextStyle(fontSize: 15, fontWeight: .bold),
+                  ),
+                ),
               ),
               Padding(
-                padding: EdgeInsetsGeometry.symmetric(
-                  vertical: 5.0, 
-                  horizontal: 20.0
+                padding: EdgeInsetsGeometry.only(
+                  left: 20.0, 
+                  right: 20.0, 
+                  top: 5.0
                 ),
-                child: SizedBox(
-                  height: 50.0,
-                  width: MediaQuery.of(context).size.width - 50,
-                  child: FloatingActionButton(
-                    onPressed: changeDescription,
-                    child: ButtonContent(
-                      icon: Icons.edit, 
-                      text: "Change Description"
-                    ),
+                child: Center(child: RichText(
+                  text: TextSpan(
+                    children: [
+                      WidgetSpan(
+                        child: Icon(
+                          Icons.square, 
+                          size: 16, 
+                          color: HeatPalette.soilColors[1]
+                        ),
+                      ),
+                      TextSpan(
+                        text: 
+                        " - $probabilityThreshold to "
+                        "${(probabilityThreshold + thresholdInterval).toStringAsFixed(2)}",
+                        style: TextStyle(
+                          fontSize: 15.0, 
+                          color: Color.fromARGB(255, 44, 57, 71)
+                        )
+                      )
+                    ]
                   )
-                )
+                ))
               ),
               Padding(
-                padding: EdgeInsetsGeometry.symmetric(
-                  vertical: 5.0, 
-                  horizontal: 20.0
+                padding: EdgeInsetsGeometry.only(
+                  left: 20.0, 
+                  right: 20.0, 
+                  top: 5.0
                 ),
-                child: SizedBox(
-                  height: 50.0,
-                  width: MediaQuery.of(context).size.width - 50,
-                  child: FloatingActionButton(
-                    onPressed: setThreshold,
-                    child: ButtonContent(
-                      icon: Icons.edit, 
-                      text: "Set Threshold"
-                    ),
+                child: Center(child: RichText(
+                  text: TextSpan(
+                    children: [
+                      WidgetSpan(
+                        child: Icon(
+                          Icons.square, 
+                          size: 16, 
+                          color: HeatPalette.soilColors[2]
+                        ),
+                      ),
+                      TextSpan(
+                        text: 
+                        " - ${(probabilityThreshold + thresholdInterval).toStringAsFixed(2)} to "
+                        "${(probabilityThreshold + thresholdInterval * 2).toStringAsFixed(2)}",
+                        style: TextStyle(
+                          fontSize: 15.0, 
+                          color: Color.fromARGB(255, 44, 57, 71)
+                        )
+                      )
+                    ]
                   )
-                )
+                ))
+              ),
+              Padding(
+                padding: EdgeInsetsGeometry.only(
+                  left: 20.0, 
+                  right: 20.0, 
+                  top: 5.0
+                ),
+                child: Center(child: RichText(
+                  text: TextSpan(
+                    children: [
+                      WidgetSpan(
+                        child: Icon(
+                          Icons.square, 
+                          size: 16, 
+                          color: HeatPalette.soilColors[3]
+                        ),
+                      ),
+                      TextSpan(
+                        text: 
+                        " - ${(probabilityThreshold + thresholdInterval * 2).toStringAsFixed(2)} to "
+                        "${(probabilityThreshold + thresholdInterval * 3).toStringAsFixed(2)}",
+                        style: TextStyle(
+                          fontSize: 15.0, 
+                          color: Color.fromARGB(255, 44, 57, 71)
+                        )
+                      )
+                    ]
+                  )
+                ))
+              ),
+              Padding(
+                padding: EdgeInsetsGeometry.only(
+                  left: 20.0, 
+                  right: 20.0, 
+                  top: 5.0
+                ),
+                child: Center(child: RichText(
+                  text: TextSpan(
+                    children: [
+                      WidgetSpan(
+                        child: Icon(
+                          Icons.square, 
+                          size: 16, 
+                          color: HeatPalette.soilColors[4]
+                        ),
+                      ),
+                      TextSpan(
+                        text: 
+                        " - ${(probabilityThreshold + thresholdInterval * 3).toStringAsFixed(2)} to "
+                        "${(probabilityThreshold + thresholdInterval * 4).toStringAsFixed(2)}",
+                        style: TextStyle(
+                          fontSize: 15.0, 
+                          color: Color.fromARGB(255, 44, 57, 71)
+                        )
+                      )
+                    ]
+                  )
+                ))
+              ),
+              Padding(
+                padding: EdgeInsetsGeometry.only(
+                  left: 20.0, 
+                  right: 20.0, 
+                  top: 5.0
+                ),
+                child: Center(child: RichText(
+                  text: TextSpan(
+                    children: [
+                      WidgetSpan(
+                        child: Icon(
+                          Icons.square, 
+                          size: 16, 
+                          color: HeatPalette.soilColors[5]
+                        ),
+                      ),
+                      TextSpan(
+                        text: 
+                        " - ${(probabilityThreshold + thresholdInterval * 4).toStringAsFixed(2)}"
+                        " to 1.00",
+                        style: TextStyle(
+                          fontSize: 15.0, 
+                          color: Color.fromARGB(255, 44, 57, 71)
+                        )
+                      )
+                    ]
+                  )
+                ))
               ),
               TabBar(
                 tabs: [
@@ -575,6 +762,7 @@ class ButtonContent extends StatelessWidget
       padding: const .symmetric(vertical: 10.0),
       child: SizedBox(
         height: 50,
+        width: (MediaQuery.of(context).size.width - 80) * 0.33,
         child: Row(
           crossAxisAlignment: .start,
           children: <Widget>[
@@ -586,9 +774,10 @@ class ButtonContent extends StatelessWidget
                 padding: const .fromLTRB(20.0, 0.0, 2.0, 0.0),
                 child: Center(child: Text(
                   text, 
+                  maxLines: 1,
+                  overflow: .ellipsis,
                   style: TextTheme.of(context).bodyLarge?.copyWith(
                     fontWeight: FontWeight.bold, 
-                    color: Color.fromARGB(255, 194, 165, 109)
                   )
                 )),
               ),

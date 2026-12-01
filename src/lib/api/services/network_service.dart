@@ -1067,7 +1067,6 @@ class NetworkService {
     Function(common.JobStatus) callback
   ) async
   {
-    print("watching. . .");
     final client = _getClient();
     final handler = await client.subscribe(
       name: "projects:getPredictionJobStatus",
@@ -1077,7 +1076,6 @@ class NetworkService {
       },
       onUpdate: (response) {
         final status = parseNetworkResponse(response, api_types.zJobStatus);
-        print(status);
         callback(status);
       },
       onError: (message, value) {
@@ -1089,9 +1087,26 @@ class NetworkService {
       },
     );
 
-    print("Cancelling");
-
     return handler.cancel;
+  }
+
+  /// Obtains the current status of a prediction job from the database.
+  Future<common.JobStatus> getPredictionJobStatus(
+    String projectId,
+    String jobId
+  ) async
+  {
+    final client = _getClient();
+    final response = await client.query(
+      "projects:getPredictionJobStatus",
+      {
+        'projectId': projectId,
+        'jobId':     jobId,
+      }
+    );
+    
+    final status = parseNetworkResponse(response, api_types.zJobStatus);
+    return status;
   }
 
   Future<String> fetchPredictionJobResults(String projectId, String jobId) async

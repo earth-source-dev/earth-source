@@ -50,19 +50,36 @@ abstract class Job
   });
 
   /// Sets a callback to be run every time the status of a given job changes.
-  Future<void> watchStatus(
+  Future<void Function()> watchStatus(
     String projectId, 
     void Function(JobStatus status) callback
   ) async
   {
     NetworkService networkService = await NetworkService.getInstance();
-    void Function() cancel = await networkService.watchPredictionJobStatus(projectId, id, callback);
+    void Function() cancel = await networkService.watchPredictionJobStatus(
+      projectId, 
+      id, 
+      callback
+    );
+    return cancel;
   }
 
   /// Setter function to change the status of a job.
   void setStatus(JobStatus changedStatus)
   {
     status = changedStatus;
+  }
+
+  /// Obtains the latest status of a job.
+  Future<JobStatus> getStatus(String projectId) async
+  {
+    NetworkService networkService = await NetworkService.getInstance();
+    JobStatus newStatus = await networkService.getPredictionJobStatus(
+      projectId, 
+      id
+    );
+    setStatus(newStatus);
+    return status;
   }
 }
 
