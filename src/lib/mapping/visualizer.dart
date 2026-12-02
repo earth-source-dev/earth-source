@@ -286,22 +286,55 @@ class TextDisplay extends StatelessWidget
   Widget build(BuildContext context)
   {
     return ListView.builder(
+      shrinkWrap: true,
+      physics: ClampingScrollPhysics(),
       itemCount: predictionCoords.length, 
       itemBuilder: (BuildContext context, int index) {
-        return ListTile(
-          leading: Text(
-            "X Coordinate: ${predictionCoords[index].x}\t "
-            "Y Coordinate: ${predictionCoords[index].y}"),
-          trailing: Text(
-            "Prediction Value: ${predictionValues[index]}",
-            style: TextStyle(
-              color: predictionValues[index] > threshold ? Colors.red 
-                : Colors.green, 
-              fontSize: 15
-            ), 
+        return Card(
+          margin: EdgeInsetsGeometry.only(
+            top: 20.0, 
+            left: 20.0, 
+            right: 20.0
+          ),
+          color: Color.fromARGB(255, 232, 237, 242),
+          surfaceTintColor: Color.fromARGB(255, 84, 122, 149),
+          child: Padding(
+            padding: const .all(10.0),
+            child: SizedBox(
+              height: 75, 
+              child: Column(
+                crossAxisAlignment: .start,
+                children: <Widget>[
+                  Text(
+                    "X Coordinate: ${predictionCoords[index].x}",
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: TextStyle(fontWeight: .bold, fontSize: 15),
+                  ),
+                  Text(
+                    "Y Coordinate: ${predictionCoords[index].y}",
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: TextStyle(fontWeight: .bold, fontSize: 15),
+                  ),
+                  Text(
+                    "Non-soil Probability: ${predictionValues[index]}",
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: TextStyle(
+                      fontWeight: .bold, 
+                      fontSize: 15,
+                      color: predictionValues[index] > threshold 
+                        ? Colors.red 
+                        : Color.fromARGB(255, 84, 122, 149)
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         );
-      },
+      }
     );
   }
 }
