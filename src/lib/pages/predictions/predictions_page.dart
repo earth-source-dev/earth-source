@@ -303,7 +303,7 @@ class _PredictionsPageState extends State<PredictionsPage>
           child: FloatingActionButton(
             onPressed: () => Navigator.push(context, MaterialPageRoute<void>(
               builder:
-                (context) => ProjectDashboard(project: widget.project),
+                (context) => ProjectDashboard(project: project),
             )),
             child: const Icon(Icons.arrow_circle_left)
           )
