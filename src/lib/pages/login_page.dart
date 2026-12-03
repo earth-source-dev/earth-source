@@ -171,7 +171,10 @@ class LoginPageState extends State<LoginPage>
                 }
               }
             },
-            child: Text("Login with GitHub"),
+            child: Padding(
+              padding: EdgeInsetsGeometry.symmetric(vertical: 5.0),
+              child: Text("Login with GitHub/Iniciar Sesion con GitHub")
+            ),
           )
         ),
         !authenticationFailure
