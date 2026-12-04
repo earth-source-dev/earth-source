@@ -303,7 +303,7 @@ class _PredictionsPageState extends State<PredictionsPage>
           child: FloatingActionButton(
             onPressed: () => Navigator.push(context, MaterialPageRoute<void>(
               builder:
-                (context) => ProjectDashboard(project: widget.project),
+                (context) => ProjectDashboard(project: project),
             )),
             child: const Icon(Icons.arrow_circle_left)
           )
@@ -373,12 +373,15 @@ class _PredictionsPageState extends State<PredictionsPage>
                 itemBuilder: (BuildContext context, int index) {
                   return GestureDetector(
                     onTap: () {
-                      Navigator.push(context, MaterialPageRoute<void>(
-                        builder: (context) => PredictionView(
-                          project: project, 
-                          predictionJob: predictions[index]
-                        )
-                      ));
+                      if (predictions[index].status == .complete)
+                      {
+                        Navigator.push(context, MaterialPageRoute<void>(
+                          builder: (context) => PredictionView(
+                            project: project, 
+                            predictionJob: predictions[index]
+                          )
+                        ));
+                      }
                     },
                     child: Card(
                       margin: EdgeInsetsGeometry.only(
@@ -386,7 +389,10 @@ class _PredictionsPageState extends State<PredictionsPage>
                         left: 20.0, 
                         right: 20.0
                       ),
-                      color: Color.fromARGB(255, 232, 237, 242),
+                      color: 
+                      predictions[index].status == .complete
+                      ? Color.fromARGB(255, 206, 253, 200)
+                      : Color.fromARGB(255, 232, 237, 242),
                       surfaceTintColor: Color.fromARGB(255, 84, 122, 149),
                       child:Stack(
                         alignment: AlignmentGeometry.bottomRight,
