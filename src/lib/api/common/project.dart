@@ -194,7 +194,7 @@ class Project
     String description,
   ) async
   {
-    validateDataFile(false, fileContents);
+    int numPoints = validateDataFile(false, fileContents);
 
     final networkService = await NetworkService.getInstance();
     final specs.PxrfDataSpec createdSpec;
@@ -204,7 +204,8 @@ class Project
         id,
         fileContents,
         fileName,
-        description
+        description,
+        numPoints
       );
     }
     on network.ApiNetworkException catch (error) {
@@ -1373,10 +1374,14 @@ bool checkAssignment(
 /// number of sample points in the file; otherwise, it returns 0.
 int validateDataFile(bool isTrainingData, String fileContents) 
 {
+  int emptyLines = 0;
   List<List<String>> formattedData = [];
   List<String> fileLines = fileContents.split('\n');
   for (var i = 0; i < fileLines.length; i++) {
     formattedData.add(fileLines[i].split(','));
+    if (formattedData[i][0] == "") {
+      emptyLines++;
+    }
   }
 
   // Check to make sure data is actually there.
@@ -1386,13 +1391,13 @@ int validateDataFile(bool isTrainingData, String fileContents)
   }
 
   // Check to make sure none of the required fields are missing.
-  for (var i = 0; i < requiredPxrfFields.length; i++) {
+  /*for (var i = 0; i < requiredPxrfFields.length; i++) {
     if (formattedData[0].indexWhere(
       (field) => field == requiredPxrfFields[i]) == -1
     ) {
       return 0;
     }
-  }
+  }*/
 
   // If the data is training data, check to make sure the material field is 
   // present.
@@ -1403,5 +1408,5 @@ int validateDataFile(bool isTrainingData, String fileContents)
   }
 
   // If all checks pass, return the number of data points in the file.
-  return fileLines.length - 1;
+  return fileLines.length - 1 - emptyLines;
 }
