@@ -673,7 +673,8 @@ class NetworkService {
     String projectId,
     String fileContents,
     String filename,
-    String description
+    String description,
+    int numPoints
   ) async
   {
     // setup request
@@ -683,6 +684,7 @@ class NetworkService {
 
     request.fields['projectId'] = projectId;
     request.fields['description'] = description;
+    request.fields['numPoints'] = numPoints.toString();
     request.files.add(
       .fromString(
         'file',

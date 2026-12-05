@@ -15,6 +15,7 @@ const http = httpRouter();
 const zUploadPxrfDataArgs = z.object({
   projectId: zid("projects"),
   description: zApiPxrfDataSpec.shape.description,
+  numPoints: z.string(),
   file: z
     .file()
     .refine(
@@ -74,7 +75,7 @@ http.route({
           fileName: args.file.name,
           description: args.description,
           size: args.file.size,
-          numPoints: 0, // TODO: get the number of points
+          numPoints: Number(args.numPoints), 
           timestamp,
         }
       );
