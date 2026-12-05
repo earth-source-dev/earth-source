@@ -16,7 +16,9 @@ class _LanguagesPageState extends State<LanguagesPage> {
 
   List<String> languages = ["English", "Espanol"];
 
-  String? currentLanguage;
+  String currentLanguage = "English";
+
+  bool languageChanged = false;
 
   @override
   Widget build(BuildContext context) {
@@ -31,10 +33,10 @@ class _LanguagesPageState extends State<LanguagesPage> {
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(top: 16.0),
-                    child: Text("Select language/Seleccionar idioma:")
+                    child: Text("Select language:")
                   ),
                   DropdownButton(
-                    value: widget.language,
+                    value: currentLanguage,
                     icon: const Icon(Icons.keyboard_arrow_down),
                     items: languages
                       .map<DropdownMenuItem<String>>((language) {
@@ -45,7 +47,7 @@ class _LanguagesPageState extends State<LanguagesPage> {
                       })
                       .toList(),
                     onChanged: (String? newValue) async {
-                      setState(() => currentLanguage = newValue);
+                      setState(() => currentLanguage = newValue!);
                     },
                   )
                 ],

@@ -78,9 +78,9 @@ final zDownloadUrl = _z.string().transform((val) => val);
 
 class ApiUser
 {
-  final String id;
-  final String name;
-  final String language;
+  final String  id;
+  final String  name;
+  final String? language;
 
   ApiUser({ required this.id, required this.name, required this.language });
 
@@ -91,7 +91,7 @@ class ApiUser
 final zApiUser = _z.object({
   'id':   zId,
   'name': _z.string().nonempty(),
-  'language': _z.string()
+  'language': _z.string().nullable(),
 }).transform(ApiUser.fromMap);
 
 /* ============================ Connection spec ============================ */

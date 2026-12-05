@@ -1,29 +1,30 @@
-import 'package:flutter/material.dart' as material;
+import 'package:flutter/material.dart';
+import '../api/api.dart' as api;
 
 /// A page allowing the user to adjust app settings.
-class SettingsPage extends material.StatefulWidget {
+class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
 
   @override
-  material.State<SettingsPage> createState() => _SettingsPageState();
+  State<SettingsPage> createState() => _SettingsPageState();
 }
 
 /// The mutable state of the settings page.
-class _SettingsPageState extends material.State<SettingsPage> {
+class _SettingsPageState extends State<SettingsPage> {
 
   @override
-  material.Widget build(material.BuildContext context) {
-    return material.Scaffold(
+  Widget build(BuildContext context) {
+    return Scaffold(
        body:
-        material.Card(
-          shadowColor: material.Colors.transparent,
-          margin: const material.EdgeInsets.all(8.0),
-          child: material.SizedBox.expand(
-            child: material.Center(
-              child: material.Text('Settings'),
+        ElevatedButton(
+              child: const Text("Get Language"),
+              onPressed: () async {
+                api.NetworkService networkService = 
+                  await api.NetworkService.getInstance();
+                var language = await networkService.getLanguage();
+                print(language);
+              },
             ),
-          ),
-        ),
     );
     }
 }

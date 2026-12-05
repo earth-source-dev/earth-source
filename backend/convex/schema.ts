@@ -73,7 +73,7 @@ type DbFields<S extends TableNames> = SystemFields & { _id: Id<S> };
 export const zDbUser = z.object({
   name:  z.string().nonempty(),
   token: z.string().nonempty(),
-  language: z.string().optional()
+  language: z.string().optional(),
 });
 /** A user in the database, derived from {@link zDbUser}. */
 export type DbUser = z.infer<typeof zDbUser> & DbFields<"users">;

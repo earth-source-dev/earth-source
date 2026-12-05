@@ -921,6 +921,24 @@ export const deleteProjectLayerImage = zodMutation({
 });
 
 /// Mutation to change the language associated with a user.
+export const getLanguage = zodQuery({
+  handler: async (ctx) => {
+    const userId = await authenticateUser(ctx);
+    const user = await ctx.db.get("users", userId);
+
+    if (user === null) {
+      throw new ResourceNotFoundError(`User with ID '${userId}' not found.`);
+    }
+
+    if (user.language === null) {
+      return "English";
+    }
+
+    return user.language;
+  },
+});
+
+/// Mutation to change the language associated with a user.
 export const changeLanguage = zodMutation({
   args: {
     language: zDbUser.shape.language,
