@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import '../api/api.dart' as api;
+import '../utilities/text.dart' as text;
 
 /// A page enabling the user to change between languages.
 class LanguagesPage extends StatefulWidget {
-  const LanguagesPage({super.key, required this.language});
+  const LanguagesPage({super.key, required this.language, required this.callback});
 
   final String language;
+
+  final Function callback;
 
   @override
   State<LanguagesPage> createState() => _LanguagesPageState();
@@ -14,11 +17,9 @@ class LanguagesPage extends StatefulWidget {
 /// The mutable state of the languages page.
 class _LanguagesPageState extends State<LanguagesPage> {
 
-  List<String> languages = ["English", "Espanol"];
+  List<String> languages = ["English", "Espanol", "Deutsch", "Italiano"];
 
   String currentLanguage = "English";
-
-  bool languageChanged = false;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +34,7 @@ class _LanguagesPageState extends State<LanguagesPage> {
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(top: 16.0),
-                    child: Text("Select language:")
+                    child: Text(text.selectLanguage[widget.language]!)
                   ),
                   DropdownButton(
                     value: currentLanguage,
@@ -54,14 +55,16 @@ class _LanguagesPageState extends State<LanguagesPage> {
               ),
             ),
             ElevatedButton(
-              child: const Text("Set Language"),
+              child: Text(text.setLanguage[widget.language]!),
               onPressed: () async {
                 formKey.currentState!.save();
 
                 api.NetworkService networkService = 
                   await api.NetworkService.getInstance();
                 
-                networkService.setLanguage(currentLanguage!);
+                networkService.setLanguage(currentLanguage);
+
+                widget.callback(currentLanguage);
               },
             ),
       ]),

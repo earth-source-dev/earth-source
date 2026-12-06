@@ -3,11 +3,14 @@ import 'package:flutter/material.dart';
 import '../../api/api.dart' as api;
 import './project_dashboard.dart';
 import 'dart:convert' as convert;
+import '../utilities/text.dart' as text;
 
 /// A stateful widget for the user projects page.
 class UserProjectsPage extends StatefulWidget 
 {
-  const UserProjectsPage({super.key});
+  const UserProjectsPage({super.key, required this.language});
+
+  final String language;
 
   @override
   State<UserProjectsPage> createState() => _UserProjectsPageState();
@@ -21,14 +24,14 @@ class _UserProjectsPageState extends State<UserProjectsPage>
   /// UTM zone of the created project.
   String zoneValue = "1";
   /// Hemisphere of the created project.
-  String hemisphere = "Southern";
+  String hemisphere = "";
   /// Description of the created project.
   String projectDescription = "";
 
   /// List of all possible UTM zones from 1 to 60.
   List<String> utmZones = [for (var i = 1; i <= 60; i++) "$i"];
   /// List of northern and southern hemispheres.
-  List<String> hemispheres = ["Southern", "Northern"];
+  List<String> hemispheres = [];
 
   /// List to store specs for all user projects.
   List<api.ProjectSpec> projects = [];
@@ -88,6 +91,9 @@ class _UserProjectsPageState extends State<UserProjectsPage>
     List<double> eastings = [];
     List<double> northings = [];
 
+    hemisphere = text.southern[widget.language]!;
+    hemispheres = text.hemispheres[widget.language]!;
+
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -100,13 +106,13 @@ class _UserProjectsPageState extends State<UserProjectsPage>
               child: Column(
                 children: [
                   TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: "Enter project name:",
+                    decoration: InputDecoration(
+                      labelText: text.projectName[widget.language],
                     ),
                     initialValue: projectName,
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter a name for the project.';
+                        return text.nameValidate[widget.language];
                       }
                       return null;
                     },
@@ -117,16 +123,10 @@ class _UserProjectsPageState extends State<UserProjectsPage>
                     },
                   ),
                   TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: "Enter project description:",
+                    decoration: InputDecoration(
+                      labelText: text.projectDescription[widget.language],
                     ),
                     initialValue: projectDescription,
-                    validator: (String? value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter a description for the project.';
-                      }
-                      return null;
-                    },
                     onSaved: (value) async {
                       setState(() {
                         projectDescription = value!;
@@ -135,7 +135,7 @@ class _UserProjectsPageState extends State<UserProjectsPage>
                   ),
                   Padding(
                     padding: const EdgeInsets.only(top: 16.0),
-                    child: Text("Select UTM Zone:")
+                    child: Text(text.utmSelect[widget.language]!)
                   ),
                   DropdownButtonFormField(
                     key: dropdownStateZone,
@@ -154,7 +154,7 @@ class _UserProjectsPageState extends State<UserProjectsPage>
                   ),
                   Padding(
                     padding: const EdgeInsets.only(top: 16.0),
-                    child: Text("Select hemisphere:")
+                    child: Text(text.hemisphereSelect[widget.language]!)
                   ),
                   DropdownButtonFormField(
                     key: dropdownStateHemisphere,
@@ -172,16 +172,16 @@ class _UserProjectsPageState extends State<UserProjectsPage>
                     },
                   ),
                   Text(
-                    "Enter coordinates for each corner of the project site."
+                    text.coords[widget.language]!
                   ),
                   // top left corner
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Top-left Easting:'
+                      labelText: text.topLeftEast[widget.language]!
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter the top-left easting';
+                        return text.tLEValid[widget.language]!;
                       }
                       return null;
                     },
@@ -191,11 +191,11 @@ class _UserProjectsPageState extends State<UserProjectsPage>
                   ),
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Top-left Northing:'
+                      labelText: text.topLeftNorth[widget.language]!
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter the top-left northing';
+                        return text.tLNValid[widget.language]!;
                       }
                       return null;
                     },
@@ -207,11 +207,11 @@ class _UserProjectsPageState extends State<UserProjectsPage>
                   // top right corner
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Top-right Easting:'
+                      labelText: text.topRightEast[widget.language]!
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter the top-right easting';
+                        return text.tREValid[widget.language]!;
                       }
                       return null;
                     },
@@ -221,11 +221,11 @@ class _UserProjectsPageState extends State<UserProjectsPage>
                   ),
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Top-right Northing:'
+                      labelText: text.topRightNorth[widget.language]!
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter the top-right northing';
+                        return text.tRNValid[widget.language]!;
                       }
                       return null;
                     },
@@ -237,11 +237,11 @@ class _UserProjectsPageState extends State<UserProjectsPage>
                   // bottom left corner
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Bottom-left Easting:'
+                      labelText: text.bottomLeftEast[widget.language]!
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter the bottom-left easting';
+                        return text.bLEValid[widget.language]!;
                       }
                       return null;
                     },
@@ -251,11 +251,11 @@ class _UserProjectsPageState extends State<UserProjectsPage>
                   ),
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Bottom-left Northing:'
+                      labelText: text.bottomLeftNorth[widget.language]!
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter the bottom-left northing';
+                        return text.bLNValid[widget.language]!;
                       }
                       return null;
                     },
@@ -267,11 +267,11 @@ class _UserProjectsPageState extends State<UserProjectsPage>
                   // bottom
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Bottom-right Easting:'
+                      labelText: text.bottomRightEast[widget.language]!
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter the bottom-right easting';
+                        return text.bREValid[widget.language]!;
                       }
                       return null;
                     },
@@ -281,11 +281,11 @@ class _UserProjectsPageState extends State<UserProjectsPage>
                   ),
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Bottom-right Northing:'
+                      labelText: text.bottomRightNorth[widget.language]!
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter the bottom-right northing';
+                        return text.bRNValid[widget.language]!;
                       }
                       return null;
                     },
@@ -299,7 +299,7 @@ class _UserProjectsPageState extends State<UserProjectsPage>
           ),
           actions: [
             ElevatedButton(
-              child: const Text("Create Project"),
+              child: Text(text.createProject[widget.language]!),
               // Access project controller and add new project before navigating
               // to project dashboard.
               onPressed: () async {
@@ -312,7 +312,7 @@ class _UserProjectsPageState extends State<UserProjectsPage>
                   projectName, 
                   projectDescription,
                   int.parse(zoneValue),
-                  hemisphere == "Southern",
+                  (hemisphere == "Southern" || hemisphere == "Sureño" || hemisphere == "Südlich" || hemisphere == "Meridionale"),
                   [
                     (easting: eastings[0], northing: northings[0]), 
                     (easting: eastings[1], northing: northings[1]),  
@@ -349,7 +349,7 @@ class _UserProjectsPageState extends State<UserProjectsPage>
               },
             ),
             ElevatedButton(
-              child: const Text("Cancel"),
+              child: Text(text.cancel[widget.language]!),
               onPressed: () => Navigator.of(context).pop(),
             ),
           ]
@@ -367,7 +367,7 @@ class _UserProjectsPageState extends State<UserProjectsPage>
           padding: EdgeInsetsGeometry.symmetric(vertical: 16.0),
           child: Center(
             child: Text(
-              "Projects", 
+              text.projects[widget.language]!, 
               style: TextTheme.of(context).headlineLarge?.copyWith(
                 fontWeight: FontWeight.bold
               )
@@ -383,12 +383,12 @@ class _UserProjectsPageState extends State<UserProjectsPage>
         ),
           loading
             ?
-            Center(child: Text("Loading data..."))
+            Center(child: Text(text.loadingData[widget.language]!))
             :
             projects.isEmpty
               ?
               Center(child: Text(
-                "No projects to show. Create one with the button above!"
+                text.noProjects[widget.language]!
               ))
               :
               ListView.builder(
@@ -431,6 +431,7 @@ class _UserProjectsPageState extends State<UserProjectsPage>
                         numUnits: projects[index].numUnits.toString(),
                         numPredictions: 
                           projects[index].numPredictions.toString(),
+                        language: widget.language,
                         thumbnail: 
                         layerImages.isEmpty
                         ?
@@ -443,7 +444,7 @@ class _UserProjectsPageState extends State<UserProjectsPage>
                                 horizontal: 5.0
                               ),
                               child: Center(child: 
-                                Text("No image added to this project yet!")
+                                Text(text.noImage[widget.language]!)
                               )
                             )
                             :
@@ -476,7 +477,8 @@ class ProjectFields extends StatelessWidget {
     required this.timeUpdated,
     required this.numLayers,
     required this.numUnits,
-    required this.numPredictions
+    required this.numPredictions,
+    required this.language
   });
 
   /// Name of the project.
@@ -493,6 +495,8 @@ class ProjectFields extends StatelessWidget {
   final String numUnits;
   /// Number of predictions the project contains.
   final String numPredictions;
+  /// Language of the current user.
+  final String language;
 
   @override
   Widget build(BuildContext context) {
@@ -518,31 +522,31 @@ class ProjectFields extends StatelessWidget {
           ),
         ),
         Text(
-          "Created At: $timeCreated",
+          "${text.createdAt[language]!}: $timeCreated",
           maxLines: 1,
           overflow: .ellipsis,
           style: const TextStyle(fontSize: 15.0),
         ),
         Text(
-          "Last Modified: $timeUpdated",
+          "${text.lastModified[language]!}: $timeUpdated",
           maxLines: 1,
           overflow: .ellipsis,
           style: const TextStyle(fontSize: 15.0),
         ),
         Text(
-          "Number of Layers: $numLayers",
+          "${text.numLayers[language]!}: $numLayers",
           maxLines: 1,
           overflow: .ellipsis,
           style: const TextStyle(fontSize: 15.0),
         ),
         Text(
-          "Number of Units: $numUnits",
+          "${text.numUnits[language]!}: $numUnits",
           maxLines: 1,
           overflow: .ellipsis,
           style: const TextStyle(fontSize: 15.0),
         ),
         Text(
-          "Number of Predictions: $numPredictions",
+          "${text.numPredictions[language]!}: $numPredictions",
           maxLines: 1,
           overflow: .ellipsis,
           style: const TextStyle(fontSize: 15.0),
@@ -565,7 +569,8 @@ class ProjectListItem extends StatelessWidget {
     required this.numLayers,
     required this.numUnits,
     required this.numPredictions,
-    required this.thumbnail
+    required this.thumbnail,
+    required this.language
   });
 
   /// Widget for the thumbnail image.
@@ -584,6 +589,8 @@ class ProjectListItem extends StatelessWidget {
   final String numUnits;
   /// Number of predictions the project contains.
   final String numPredictions;
+  /// Language of the current user.
+  final String language;
 
   @override
   Widget build(BuildContext context) {
@@ -606,6 +613,7 @@ class ProjectListItem extends StatelessWidget {
                   numLayers: numLayers,
                   numUnits: numUnits,
                   numPredictions: numPredictions,
+                  language: language
                 ),
               ),
             ),

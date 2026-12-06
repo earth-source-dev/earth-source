@@ -238,23 +238,6 @@ class _HelpPageState extends State<HelpPage> {
               );
           }
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16.0),
-          child: Center(
-            child: Text(
-              "Documentation", 
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold, color: Colors.indigo
-              )
-            )
-          )
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16.0),
-          child: Center(
-            child: Text("Link to the user manual will go here once completed.")
-            )
-          )
       ]
     ));
   }

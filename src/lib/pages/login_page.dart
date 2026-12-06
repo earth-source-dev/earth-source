@@ -159,9 +159,10 @@ class LoginPageState extends State<LoginPage>
               //bool isAuthenticated = await 
               //  networkService.authenticateUser();
               if (isAuthenticated) {
+                String language = await networkService.getLanguage();
                 if (context.mounted) {
                   Navigator.push(context, MaterialPageRoute<void>(
-                    builder: (context) => HomePage()
+                    builder: (context) => HomePage(language: language)
                   ));
                 }
                 else {
@@ -173,7 +174,7 @@ class LoginPageState extends State<LoginPage>
             },
             child: Padding(
               padding: EdgeInsetsGeometry.symmetric(vertical: 5.0),
-              child: Text("Login with GitHub/Iniciar Sesion con GitHub")
+              child: Text("Login")
             ),
           )
         ),

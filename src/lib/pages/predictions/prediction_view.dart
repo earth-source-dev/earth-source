@@ -26,14 +26,6 @@ class PredictionView extends StatefulWidget {
 
 /// The mutable state of the prediction view page.
 class _PredictionViewState extends State<PredictionView> {
-  /// List of job status strings corresponding to the JobStatus enum.
-  static const List<String> jobStatusList = [
-    "Starting", 
-    "Running", 
-    "Complete", 
-    "Failed"
-  ];
-
   /// Variable to store the updated name of the prediction, should the user
   /// change it.
   String changedName = "";
@@ -70,7 +62,7 @@ class _PredictionViewState extends State<PredictionView> {
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter a value for the new job name';
+                        return 'Please enter a value for the new name';
                       }
                       return null;
                     },

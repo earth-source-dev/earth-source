@@ -43,7 +43,7 @@ class _ProjectSettingsState extends State<ProjectSettings>
                 if (context.mounted)
                 {
                   Navigator.push(context, MaterialPageRoute<void>(
-                    builder: (context) => HomePage(),
+                    builder: (context) => HomePage(language: "English"),
                     ),
                   );
                 }

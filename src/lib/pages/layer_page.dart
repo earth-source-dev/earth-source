@@ -182,14 +182,8 @@ class _LayerPageState extends State<LayerPage>
                   Text("Warning: this will delete your previous image!"),
                   TextFormField(
                     decoration: const InputDecoration(
-                      labelText: "Enter new layer image name:",
+                      labelText: "Enter layer image name:",
                     ),
-                    validator: (String? value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter a name for the layer image.';
-                      }
-                      return null;
-                    },
                     onSaved: (value) async {
                       imageName = value!;
                     },
@@ -198,7 +192,7 @@ class _LayerPageState extends State<LayerPage>
                     padding: const EdgeInsets.symmetric(vertical: 16.0),
                     child: ElevatedButton(
                       onPressed: loadImage,
-                      child: Text("Upload new image"),
+                      child: Text("Upload image"),
                     )
                   ),
                 ],
