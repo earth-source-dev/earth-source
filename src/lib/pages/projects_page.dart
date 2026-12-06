@@ -408,7 +408,7 @@ class _UserProjectsPageState extends State<UserProjectsPage>
                       if (!context.mounted) return;
 
                       Navigator.push(context, MaterialPageRoute<void>(
-                        builder: (context) => ProjectDashboard(project: project)
+                        builder: (context) => ProjectDashboard(project: project, language: widget.language)
                       ));
                     },
                     child: Card(

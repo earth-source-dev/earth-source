@@ -67,16 +67,26 @@ class _HomePageState extends State<HomePage> {
         switch (index) {
           case 0:
             return cupertino.CupertinoTabView(builder: (context) {
-              return cupertino.CupertinoPageScaffold(child: LanguagesPage(language: isLanguageChanged ? updatedLanguage : widget.language, callback: changeLanguage));
+              return cupertino.CupertinoPageScaffold(child: LanguagesPage(
+                language: isLanguageChanged ? updatedLanguage : widget.language, 
+                callback: changeLanguage
+              ));
             });
           case 1:
             return cupertino.CupertinoTabView(builder: (context) {
               return cupertino.CupertinoPageScaffold(
-                child: UserProjectsPage(language: isLanguageChanged ? updatedLanguage : widget.language));
+                child: UserProjectsPage(
+                  language: isLanguageChanged 
+                    ? updatedLanguage 
+                    : widget.language
+                )
+              );
             });
           case 2:
             return cupertino.CupertinoTabView(builder: (context) {
-              return cupertino.CupertinoPageScaffold(child: HelpPage());
+              return cupertino.CupertinoPageScaffold(child: HelpPage(
+                language: isLanguageChanged ? updatedLanguage : widget.language
+              ));
             });
           default:
             return const cupertino.CupertinoTabView();

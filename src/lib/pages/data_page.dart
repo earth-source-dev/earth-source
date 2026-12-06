@@ -5,15 +5,18 @@ import 'dart:io' as io;
 import '../api/api.dart' as api;
 import 'connections_page.dart';
 import 'project_dashboard.dart';
+import '../utilities/text.dart' as text;
 
 /// A stateful widget for the project data spec page, which takes the id for 
 /// the current project as a required field.
 class DataPage extends StatefulWidget 
 {
-  const DataPage({super.key, required this.project});
+  const DataPage({super.key, required this.project, required this.language});
 
   /// The id of the current project.
   final api.Project project;
+
+  final String language;
 
   @override
   State<DataPage> createState() => _DataPageState();
@@ -85,7 +88,7 @@ class _DataPageState extends State<DataPage>
                 children: [
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Enter file name:'
+                      labelText: text.fileName[widget.language]!
                     ),
                     onSaved: (value) async {
                       dataName = value!;
@@ -93,7 +96,7 @@ class _DataPageState extends State<DataPage>
                   ),
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Enter file description:'
+                      labelText: text.fileDescription[widget.language]!
                     ),
                     onSaved: (value) async {
                       dataDescription = value!;
@@ -105,7 +108,7 @@ class _DataPageState extends State<DataPage>
           ),
           actions: [
             ElevatedButton(
-              child: Text("Upload File"),
+              child: Text(text.uploadFile[widget.language]!),
               onPressed: () async {
                 formKey.currentState!.save();
                 loadCsv(dataName, dataDescription);
@@ -113,7 +116,7 @@ class _DataPageState extends State<DataPage>
               },
             ),
             ElevatedButton(
-              child: const Text("Cancel"),
+              child: Text(text.cancel[widget.language]!),
               onPressed: () => Navigator.of(context).pop(),
             ),
           ]
@@ -153,14 +156,11 @@ class _DataPageState extends State<DataPage>
             scrollable: true,
             content: Padding(
               padding: const EdgeInsets.all(8.0),
-              child: Text(
-                "Project must contain at least one layer and one unit before "
-                "data can be assigned to a location."
-              )
+              child: Text(text.cantAssign[widget.language]!)
             ),
             actions: [
               ElevatedButton(
-                child: const Text("Return to data specs page"),
+                child: Text(text.returnData[widget.language]!),
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ]
@@ -199,7 +199,7 @@ class _DataPageState extends State<DataPage>
                   children: [
                     Padding(
                       padding: const EdgeInsets.only(top: 16.0),
-                      child: Text("Set Layer Assignment:")
+                      child: Text(text.setLayer[widget.language]!)
                     ),
                     DropdownButtonFormField(
                       key: dropdownStateLayer,
@@ -218,7 +218,7 @@ class _DataPageState extends State<DataPage>
                     ),
                     Padding(
                       padding: const EdgeInsets.only(top: 16.0),
-                      child: Text("Set Unit Assignment:")
+                      child: Text(text.setUnit[widget.language]!)
                     ),
                     DropdownButtonFormField(
                       key: dropdownStateUnit,
@@ -241,7 +241,7 @@ class _DataPageState extends State<DataPage>
             ),
             actions: [
               ElevatedButton(
-                child: Text("Submit Assignment"),
+                child: Text(text.submitAssign[widget.language]!),
                 onPressed: () async {
                   formKey.currentState!.save();
 
@@ -261,7 +261,7 @@ class _DataPageState extends State<DataPage>
                 },
               ),
               ElevatedButton(
-                child: const Text("Cancel"),
+                child: Text(text.cancel[widget.language]!),
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ]
@@ -302,14 +302,11 @@ class _DataPageState extends State<DataPage>
             scrollable: true,
             content: Padding(
               padding: const EdgeInsets.all(8.0),
-              child: Text(
-                "This data spec is currently not assigned to any layers or "
-                "units."
-              )
+              child: Text(text.noAssignments[widget.language]!)
             ),
             actions: [
               ElevatedButton(
-                child: const Text("Return to data specs page"),
+                child: Text(text.returnData[widget.language]!),
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ]
@@ -327,14 +324,12 @@ class _DataPageState extends State<DataPage>
             content: Padding(
               padding: const EdgeInsets.all(8.0),
               child: Text(
-                "Are you sure you want to unassign this data spec? You "
-                "will not be able to run predictions on this data until it is "
-                "assigned to a layer and a unit."
+                text.confirmUnassign[widget.language]!
               )
             ),
             actions: [
               ElevatedButton(
-                child: const Text("Confirm Unassignment"),
+                child: Text(text.confUnassignButton[widget.language]!),
                 onPressed: () async {
                   await widget.project.unassignData(
                     assignedLayerId, 
@@ -347,7 +342,7 @@ class _DataPageState extends State<DataPage>
                 },
               ),
               ElevatedButton(
-                child: const Text("Cancel"),
+                child: Text(text.cancel[widget.language]!),
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ]
@@ -382,8 +377,8 @@ class _DataPageState extends State<DataPage>
               child: Column(
                 children: [
                   TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: "Data File Name:",
+                    decoration: InputDecoration(
+                      labelText: text.dataName[widget.language]!,
                     ),
                     initialValue: dataSpec.fileName,
                     onSaved: (value) async {
@@ -395,8 +390,8 @@ class _DataPageState extends State<DataPage>
                     },
                   ),
                   TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: "Data File Description:",
+                    decoration: InputDecoration(
+                      labelText: text.dataDescription[widget.language]!,
                     ),
                     initialValue: dataSpec.description,
                     onSaved: (value) async {
@@ -413,7 +408,7 @@ class _DataPageState extends State<DataPage>
           ),
           actions: [
             ElevatedButton(
-              child: Text("Submit Edits"),
+              child: Text(text.submitEdits[widget.language]!),
 
               onPressed: () async {
                 formKey.currentState!.save();
@@ -434,7 +429,7 @@ class _DataPageState extends State<DataPage>
               },
             ),
             ElevatedButton(
-              child: const Text("Cancel"),
+              child: Text(text.cancel[widget.language]!),
               onPressed: () => Navigator.of(context).pop(),
             ),
           ]
@@ -454,11 +449,11 @@ class _DataPageState extends State<DataPage>
           scrollable: true,
           content: Padding(
             padding: const EdgeInsets.all(8.0),
-            child: Text("Are you sure you want to remove this data file?")
+            child: Text(text.confirmDeleteData[widget.language]!)
           ),
           actions: [
             ElevatedButton(
-              child: const Text("Confirm Deletion"),
+              child: Text(text.confirm[widget.language]!),
               onPressed: () async {
                 await widget.project.removePxrfData(dataId);
                 setState(() => widget.project.pxrfData);
@@ -466,7 +461,7 @@ class _DataPageState extends State<DataPage>
               },
             ),
             ElevatedButton(
-              child: const Text("Cancel"),
+              child: Text(text.cancel[widget.language]!),
               onPressed: () => Navigator.of(context).pop(),
             ),
           ]
@@ -516,7 +511,7 @@ class _DataPageState extends State<DataPage>
           child: FloatingActionButton(
             onPressed: () => Navigator.push(context, MaterialPageRoute<void>(
               builder:
-                (context) => ProjectDashboard(project: widget.project),
+                (context) => ProjectDashboard(project: widget.project, language: widget.language),
             )),
             child: const Icon(Icons.arrow_circle_left)
           )
@@ -527,7 +522,7 @@ class _DataPageState extends State<DataPage>
             alignment: AlignmentGeometry.topRight,
             children: <Widget>[
               Center(child: Text(
-                "Data Specs", 
+                text.dataSpecs[widget.language]!, 
                 style: TextTheme.of(context).headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold),
                 ),
@@ -564,7 +559,7 @@ class _DataPageState extends State<DataPage>
                           onPressed: () => Navigator.push(
                             context, 
                             MaterialPageRoute<void>(builder: (context) => 
-                              ConnectionsPage(project: widget.project),
+                              ConnectionsPage(project: widget.project, language: widget.language),
                             )
                           ),
                           child: Image.asset(
@@ -582,12 +577,12 @@ class _DataPageState extends State<DataPage>
         ),
         loading
         ?
-          Center(child: Text("Loading file . . ."))
+          Center(child: Text(text.loadingFile[widget.language]!))
         :
           Center(),
         uploadFailed
         ?
-          Center(child: Text("File failed to upload!"))
+          Center(child: Text(text.fileLoadFailed[widget.language]!))
         :
           Center(),
         Center(
@@ -616,11 +611,11 @@ class _DataPageState extends State<DataPage>
                     scrollDirection: Axis.horizontal,
                     child:
                       DataTable(
-                        columns: const <DataColumn>[
+                        columns: <DataColumn>[
                           DataColumn(
                             label: Expanded(
                               child: Text(
-                                'Name', 
+                                text.name[widget.language]!, 
                                 style: TextStyle(fontStyle: .italic)
                               ),
                             ),
@@ -628,7 +623,7 @@ class _DataPageState extends State<DataPage>
                           DataColumn(
                             label: Expanded(
                               child: Text(
-                                'Created', 
+                                text.createdAt[widget.language]!, 
                                 style: TextStyle(fontStyle: .italic)
                               ),
                             ),
@@ -636,7 +631,7 @@ class _DataPageState extends State<DataPage>
                           DataColumn(
                             label: Expanded(
                               child: Text(
-                                'Modified', 
+                                text.lastModified[widget.language]!, 
                                 style: TextStyle(fontStyle: .italic)
                               ),
                             ),
@@ -644,7 +639,7 @@ class _DataPageState extends State<DataPage>
                           DataColumn(
                             label: Expanded(
                               child: Text(
-                                'Description', 
+                                text.description[widget.language]!, 
                                 style: TextStyle(fontStyle: .italic)
                               ),
                             ),
@@ -652,7 +647,7 @@ class _DataPageState extends State<DataPage>
                           DataColumn(
                             label: Expanded(
                               child: Text(
-                                'Size (Bytes)', 
+                                text.size[widget.language]!, 
                                 style: TextStyle(fontStyle: .italic)
                               ),
                             ),
@@ -660,7 +655,7 @@ class _DataPageState extends State<DataPage>
                           DataColumn(
                             label: Expanded(
                               child: Text(
-                                'Number of Points', 
+                                text.numPoints[widget.language]!, 
                                 style: TextStyle(fontStyle: .italic)
                               ),
                             ),
@@ -668,7 +663,7 @@ class _DataPageState extends State<DataPage>
                           DataColumn(
                             label: Expanded(
                               child: Text(
-                                'Assigned Layer', 
+                                text.assignedLayer[widget.language]!, 
                                 style: TextStyle(fontStyle: .italic)
                               ),
                             ),
@@ -676,7 +671,7 @@ class _DataPageState extends State<DataPage>
                           DataColumn(
                             label: Expanded(
                               child: Text(
-                                'Assigned Unit', 
+                                text.assignedUnit[widget.language]!, 
                                 style: TextStyle(fontStyle: .italic)
                               ),
                             ),
@@ -778,7 +773,8 @@ class _DataPageState extends State<DataPage>
                               Navigator.push(context, MaterialPageRoute<void>(
                                 builder: (context) => DataDisplay(
                                   project: widget.project, 
-                                  dataSpec: widget.project.pxrfData[index]
+                                  dataSpec: widget.project.pxrfData[index],
+                                  language: widget.language
                                 )
                               )),
                             icon: Icon(Icons.file_open),
@@ -823,12 +819,14 @@ class _DataPageState extends State<DataPage>
 /// A modal that displays the selected data file.
 class DataDisplay extends StatefulWidget
 {
-  const DataDisplay({super.key, required this.project, required this.dataSpec});
+  const DataDisplay({super.key, required this.project, required this.dataSpec, required this.language});
 
   /// The id of the current project.
   final api.Project project;
   /// The data spec currently being viewed.
   final api.DataSpec dataSpec;
+
+  final String language;
 
   @override
   State<DataDisplay> createState() => _DataDisplayState();
@@ -912,7 +910,7 @@ class _DataDisplayState extends State<DataDisplay>
                 )
               ),
               const CircularProgressIndicator(), 
-              const Text('Loading ...')
+              Text(text.loadingFile[widget.language]!)
             ],
           );
         }
@@ -927,7 +925,7 @@ class _DataDisplayState extends State<DataDisplay>
                   child: const Icon(Icons.arrow_circle_left)
                 )
               ),
-              Text("Error fetching file contents.")
+              Text(text.errorFetchingData[widget.language]!)
             ]
           );
         }
@@ -942,7 +940,7 @@ class _DataDisplayState extends State<DataDisplay>
                   child: const Icon(Icons.arrow_circle_left)
                 )
               ),
-              Text("File is empty.")
+              Text(text.emptyFile[widget.language]!)
             ]
           );
         }

@@ -398,18 +398,11 @@ const Map<String, String> numPredictions = {
 
 /* ============================== Project Dashboard ========================= */
 
-const Map<String, String> newName = {
+const Map<String, String> newProjectName = {
   "English": "Enter new project name:", 
   "Espanol": "Introduce el nombre del nuevo proyecto:", 
   "Deutsch": "Neuen Projektnamen eingeben:", 
   "Italiano": "Inserisci il nome del nuovo progetto:"
-};
-
-const Map<String, String> newNameValid = {
-  "English": "Please enter a value for the new name.", 
-  "Espanol": "Por favor, introduce un valor para el nuevo nombre.", 
-  "Deutsch": "Bitte geben Sie einen Wert für den neuen Namen ein.", 
-  "Italiano": "Inserisci un valore per il nuovo nome."
 };
 
 const Map<String, String> submit = {
@@ -463,21 +456,7 @@ const Map<String, String> confirm = {
   "Italiano": "Conferma Eliminazione"
 };
 
-const Map<String, String> newDescription = {
-  "English": "Enter new description:", 
-  "Espanol": "Introduce una nueva descripción:", 
-  "Deutsch": "Neue Beschreibung eingeben:", 
-  "Italiano": "Inserisci una nuova descrizione:"
-};
-
-const Map<String, String> newDescriptionValid = {
-  "English": "Please enter a value for the new description.", 
-  "Espanol": "Por favor, introduce un valor para la nueva descripción.", 
-  "Deutsch": "Bitte geben Sie einen Wert für die neue Beschreibung ein.", 
-  "Italiano": "Inserisci un valore per la nuova descrizione."
-};
-
-const Map<String, String> changeDescription = {
+const Map<String, String> changeProjectDescription = {
   "English": "Change Project Description", 
   "Espanol": "Descripción del Proyecto de Cambio", 
   "Deutsch": "Projektbeschreibung ändern", 
@@ -653,7 +632,7 @@ const Map<String, String> error = {
   "Italiano": "Errore durante il recupero dell'immagine del livello."
 };
 
-const Map<String, String> loading = {
+const Map<String, String> loadingImage = {
   "English": "Loading image . . .", 
   "Espanol": "Cargando imagen . . .", 
   "Deutsch": "Bild wird geladen . . .", 
@@ -662,28 +641,28 @@ const Map<String, String> loading = {
 
 /* ============================== Layers Page =============================== */
 
-const Map<String, String> newLayerName = {
+const Map<String, String> newName = {
   "English": "Enter new name:", 
   "Espanol": "Introduce un nombre nuevo:", 
   "Deutsch": "Neuen Namen eingeben:", 
   "Italiano": "Inserisci il nuovo nome:"
 };
 
-const Map<String, String> newLayerNameValid = {
+const Map<String, String> newNameValid = {
   "English": "Please enter a value for the new name.", 
   "Espanol": "Por favor, introduce un valor para el nuevo nombre.", 
   "Deutsch": "Bitte geben Sie einen Wert für den neuen Namen ein.", 
   "Italiano": "Inserisci un valore per il nuovo nome."
 };
 
-const Map<String, String> newLayerDescription = {
+const Map<String, String> newDescription = {
   "English": "Enter new description:", 
   "Espanol": "Introduce una nueva descripción:", 
   "Deutsch": "Neue Beschreibung eingeben:", 
   "Italiano": "Inserisci una nuova descrizione:"
 };
 
-const Map<String, String> newLayerDescriptionValid = {
+const Map<String, String> newDescriptionValid = {
   "English": "Please enter a value for the new description.", 
   "Espanol": "Por favor, introduce un valor para la nueva descripción.", 
   "Deutsch": "Bitte geben Sie einen Wert für die neue Beschreibung ein.", 
@@ -704,14 +683,21 @@ const Map<String, String> notAssigned = {
   "Italiano": "A questo livello non sono ancora stati assegnati dati!"
 };
 
-const Map<String, String> changeLayerName = {
+const Map<String, String> assignedData = {
+  "English": "Assigned Data: ",
+  "Espanol": "Datos asignados:",
+  "Deutsch": "Zugewiesene Daten:",
+  "Italiano": "Dati assegnati:"
+};
+
+const Map<String, String> changeName = {
   "English": "Change Name", 
   "Espanol": "Cambiar Nombre", 
   "Deutsch": "Namen ändern", 
   "Italiano": "Cambia Nome"
 };
 
-const Map<String, String> changeLayerDescription = {
+const Map<String, String> changeDescription = {
   "English": "Change Description", 
   "Espanol": "Descripción del Cambio", 
   "Deutsch": "Änderungsbeschreibung", 
@@ -932,6 +918,13 @@ const Map<String, String> errorConnections = {
   "Italiano": "Si è verificato un errore durante il recupero dei tuoi collegamenti."
 };
 
+const Map<String, String> loading = {
+  "English": "Loading . . .",
+  "Espanol": "Cargando . . .",
+  "Deutsch": "Wird geladen . . .",
+  "Italiano": "Caricamento . . ."
+};
+
 const Map<String, String> openFiles = {
   "English": "Open Filesystem", 
   "Espanol": "Sistema de archivos abierto", 
@@ -1140,10 +1133,10 @@ const Map<String, String> setThreshold = {
 };
 
 const Map<String, String> threshold = {
-  "English": "Threshold:", 
-  "Espanol": "Límite:", 
-  "Deutsch": "Schwelle:", 
-  "Italiano": "Soglia:"
+  "English": "Threshold: ", 
+  "Espanol": "Límite: ", 
+  "Deutsch": "Schwelle: ", 
+  "Italiano": "Soglia: "
 };
 
 const Map<String, String> heatmapRange = {

@@ -10,9 +10,6 @@ const List<Color> statusColors = [
   Colors.red
 ];
 
-/// List of strings associated with each job status.
-const List<String> statusList = ["Starting", "Running", "Complete", "Failed"];
-
 /// Possible job statuses.
 enum JobStatus {
   starting,

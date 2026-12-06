@@ -575,7 +575,7 @@ class _UnitsState extends State<Units>
           ),
           actions: [
             ElevatedButton(
-              child: Text(text.deleteConfirm[widget.language]!),
+              child: Text(text.confirm[widget.language]!),
               onPressed: () async {
                 await widget.project.deleteUnit(unitId);
                 setState(() => widget.project.units);
@@ -937,7 +937,7 @@ class _LayersState extends State<Layers>
           ),
           actions: [
             ElevatedButton(
-              child: Text(text.deleteConfirm[widget.language]!),
+              child: Text(text.confirm[widget.language]!),
               onPressed: () async {
                 await widget.project.deleteLayer(layerId);
                 setState(() => widget.project.layers);
@@ -1010,7 +1010,8 @@ class _LayersState extends State<Layers>
                       Navigator.push(context, MaterialPageRoute<void>(
                         builder: (context) => LayerPage(
                           project: widget.project, 
-                          layer: widget.project.layers[index]
+                          layer: widget.project.layers[index],
+                          language: widget.language
                         )
                       ));
                     },
@@ -1058,7 +1059,7 @@ class _LayersState extends State<Layers>
 
                                   if (!snapshot.hasData) {
                                     return Center(
-                                      child: Text(text.loading[widget.language]!)
+                                      child: Text(text.loadingImage[widget.language]!)
                                     );
                                   }
 

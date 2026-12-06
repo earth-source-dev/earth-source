@@ -7,6 +7,7 @@ import 'heat_palette.dart';
 import 'package:coordinate_converter/coordinate_converter.dart' as 
   coord_converter;
 import 'dart:convert' as convert;
+import '../utilities/text.dart' as text;
 
 /// Utility function - validates the contents of a given 2D list of data and 
 /// attaches coordinates to each data point.
@@ -275,11 +276,14 @@ class TextDisplay extends StatelessWidget
   /// on the map, set by the user in the prediction page UI.
   final double threshold;
 
+  final String language;
+
   const TextDisplay({
     super.key,  
     required this.predictionCoords, 
     required this.predictionValues,
-    required this.threshold
+    required this.threshold,
+    required this.language
   });
 
   @override
@@ -306,19 +310,19 @@ class TextDisplay extends StatelessWidget
                 crossAxisAlignment: .start,
                 children: <Widget>[
                   Text(
-                    "X Coordinate: ${predictionCoords[index].x}",
+                    "${text.xCoord[language]!} ${predictionCoords[index].x}",
                     maxLines: 1,
                     overflow: .ellipsis,
                     style: TextStyle(fontWeight: .bold, fontSize: 15),
                   ),
                   Text(
-                    "Y Coordinate: ${predictionCoords[index].y}",
+                    "${text.yCoord[language]!} ${predictionCoords[index].y}",
                     maxLines: 1,
                     overflow: .ellipsis,
                     style: TextStyle(fontWeight: .bold, fontSize: 15),
                   ),
                   Text(
-                    "Non-soil Probability: ${predictionValues[index]}",
+                    "${text.nonSoilProb[language]!} ${predictionValues[index]}",
                     maxLines: 1,
                     overflow: .ellipsis,
                     style: TextStyle(

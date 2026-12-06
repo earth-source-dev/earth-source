@@ -2,15 +2,18 @@ import 'package:flutter/material.dart';
 import '../../api/api.dart' as api;
 import 'prediction_view.dart';
 import '../project_dashboard.dart';
+import '../../utilities/text.dart' as text;
 
 /// A stateful widget for the project predictions page, which takes the id for 
 /// the current project as a required field.
 class PredictionsPage extends StatefulWidget 
 {
-  const PredictionsPage({super.key, required this.project});
+  const PredictionsPage({super.key, required this.project, required this.language});
 
   /// The current project being viewed.
   final api.Project project;
+
+  final String language;
 
   @override
   State<PredictionsPage> createState() => _PredictionsPageState();
@@ -61,7 +64,8 @@ class _PredictionsPageState extends State<PredictionsPage>
         jobName,
         jobDescription,
         layerId,
-        null
+        null,
+        widget.language
       );
     }
     catch (error) {
@@ -121,16 +125,13 @@ class _PredictionsPageState extends State<PredictionsPage>
       String userDialogue;
 
       if (widget.project.layers.isEmpty) {
-        userDialogue = "Project must have at least one layer before predictions"
-        " can be run!";
+        userDialogue = text.layerPredictions[widget.language]!;
       }
       else if (widget.project.units.isEmpty) {
-        userDialogue = "Project must have at least one unit before predictions "
-        "can be run!";
+        userDialogue = text.unitPredictions[widget.language]!;
       }
       else {
-        userDialogue = "Project must have at least one data file assigned to a "
-        "layer and unit before predictions can be run!";
+        userDialogue = text.assignPredictions[widget.language]!;
       }
 
       showDialog(
@@ -144,7 +145,7 @@ class _PredictionsPageState extends State<PredictionsPage>
             ),
             actions: [
               ElevatedButton(
-                child: const Text("Return to predictions page"),
+                child: Text(text.predictionsReturn[widget.language]!),
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ]
@@ -169,12 +170,12 @@ class _PredictionsPageState extends State<PredictionsPage>
               child: Column(
                 children: <Widget>[
                   TextFormField(
-                    decoration: const InputDecoration(
-                      hintText: 'Prediction Name'
+                    decoration: InputDecoration(
+                      hintText: text.predictionName[widget.language]!
                     ),
                     validator: (String? value) {
                     if (value == null || value.isEmpty) {
-                        return 'Please enter the prediction name.';
+                        return text.predictionNameValid[widget.language]!;
                       }
                       return null;
                     },
@@ -185,8 +186,8 @@ class _PredictionsPageState extends State<PredictionsPage>
                     },
                   ),
                   TextFormField(
-                    decoration: const InputDecoration(
-                      hintText: 'Prediction Description'
+                    decoration: InputDecoration(
+                      hintText: text.predictionDescription[widget.language]!
                     ),
                     onSaved: (value) {
                       setState(() {
@@ -195,8 +196,8 @@ class _PredictionsPageState extends State<PredictionsPage>
                     },
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(top: 16.0),
-                    child: Text("Select layer:")
+                    padding: EdgeInsets.only(top: 16.0),
+                    child: Text(text.selectLayer[widget.language]!)
                   ),
                   DropdownButton(
                     value: layerId,
@@ -220,7 +221,7 @@ class _PredictionsPageState extends State<PredictionsPage>
             ),
             actions: [
               ElevatedButton(
-                child: const Text("Run Prediction Job"),
+                child: Text(text.runJob[widget.language]!),
                 onPressed: () async {
                   formKey.currentState!.save();
                   runJob(jobName, jobDescription, layerId);
@@ -228,7 +229,7 @@ class _PredictionsPageState extends State<PredictionsPage>
                 },
               ),
               ElevatedButton(
-                child: const Text("Cancel"),
+                child: Text(text.cancel[widget.language]!),
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ]
@@ -249,11 +250,11 @@ class _PredictionsPageState extends State<PredictionsPage>
           scrollable: true,
           content: Padding(
             padding: const EdgeInsets.all(8.0),
-            child: Text("Are you sure you want to delete this prediction?")
+            child: Text(text.confirmDeletePrediction[widget.language]!)
           ),
           actions: [
             ElevatedButton(
-              child: const Text("Confirm Deletion"),
+              child: Text(text.confirm[widget.language]!),
               onPressed: () async {
                 // Delete the corresponding prediction job.
                 await widget.project.deletePredictionJob(predictionJobId);
@@ -265,7 +266,7 @@ class _PredictionsPageState extends State<PredictionsPage>
               },
             ),
             ElevatedButton(
-              child: const Text("Cancel"),
+              child: Text(text.cancel[widget.language]!),
               onPressed: () => Navigator.of(context).pop(),
             ),
           ]
@@ -303,7 +304,7 @@ class _PredictionsPageState extends State<PredictionsPage>
           child: FloatingActionButton(
             onPressed: () => Navigator.push(context, MaterialPageRoute<void>(
               builder:
-                (context) => ProjectDashboard(project: project),
+                (context) => ProjectDashboard(project: project, language: widget.language),
             )),
             child: const Icon(Icons.arrow_circle_left)
           )
@@ -312,7 +313,7 @@ class _PredictionsPageState extends State<PredictionsPage>
           padding: EdgeInsetsGeometry.symmetric(vertical: 16.0),
           child: Center(
             child: Text(
-              "Predictions", 
+              text.predictions[widget.language]!, 
               style: TextTheme.of(context).headlineLarge?.copyWith(
                 fontWeight: FontWeight.bold
               )
@@ -341,8 +342,7 @@ class _PredictionsPageState extends State<PredictionsPage>
             padding: EdgeInsetsGeometry.symmetric(vertical: 10.0), 
             child: Center(
               child: Text(
-                "Running prediction job $currentPrediction - prediction will "
-                "appear below when ready!"
+                "${text.runningJob[widget.language]!} $currentPrediction - ${text.appearBelow[widget.language]!}"
               )
             )
           ),
@@ -364,7 +364,7 @@ class _PredictionsPageState extends State<PredictionsPage>
             child:
             predictions.isEmpty
             ?
-              Center(child: Text("No predictions running yet!"))
+              Center(child: Text(text.noPredictions[widget.language]!))
             :
               ListView.builder(
                 shrinkWrap: true,
@@ -378,7 +378,8 @@ class _PredictionsPageState extends State<PredictionsPage>
                         Navigator.push(context, MaterialPageRoute<void>(
                           builder: (context) => PredictionView(
                             project: project, 
-                            predictionJob: predictions[index]
+                            predictionJob: predictions[index],
+                            language: widget.language
                           )
                         ));
                       }
@@ -417,7 +418,8 @@ class _PredictionsPageState extends State<PredictionsPage>
                             status: predictions[index].status,
                             layerName: widget.project.layers.firstWhere(
                               (layer) => layer.id == 
-                              predictions[index].layerId).name
+                              predictions[index].layerId).name,
+                            language: widget.language
                           ),
                         )
                       ),),
@@ -465,6 +467,7 @@ class JobFields extends StatelessWidget {
     required this.timeCreated,
     required this.timeUpdated,
     required this.layerName,
+    required this.language
   });
 
   /// Name of the job.
@@ -479,6 +482,8 @@ class JobFields extends StatelessWidget {
   final String timeUpdated;
   /// Layer over which the job is run.
   final String layerName;
+
+  final String language;
 
   @override
   Widget build(BuildContext context) {
@@ -507,7 +512,7 @@ class JobFields extends StatelessWidget {
           text: TextSpan(
             children: [
               TextSpan(
-                text: "Status: ",
+                text: "${text.status[language]!}: ",
                 style: TextStyle(
                   fontSize: 15.0, 
                   color: Color.fromARGB(255, 44, 57, 71)
@@ -524,19 +529,19 @@ class JobFields extends StatelessWidget {
           ),
         ),
         Text(
-          "Created At: $timeCreated",
+          "${text.createdAt[language]!}: $timeCreated",
           maxLines: 1,
           overflow: .ellipsis,
           style: const TextStyle(fontSize: 15.0),
         ),
         Text(
-          "Last Updated: $timeUpdated",
+          "${text.lastModified[language]!}: $timeUpdated",
           maxLines: 1,
           overflow: .ellipsis,
           style: const TextStyle(fontSize: 15.0),
         ),
         Text(
-          "Layer: $layerName",
+          "${text.predictionLayer[language]!} $layerName",
           maxLines: 1,
           overflow: .ellipsis,
           style: const TextStyle(fontSize: 15.0),

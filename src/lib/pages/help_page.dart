@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utilities/text.dart' as text;
 
 /// List of images of app pages to accompany text for the user guide.
 const List<String> helpImages = [
@@ -8,55 +9,12 @@ const List<String> helpImages = [
   "Prediction_Creation.png", "Prediction_Page.png", "Map_View.png"
 ];
 
-/// List of text labels for each step in the user guide.
-const List<String> helpText = ["From the projects page, click on the plus "
-  "button to pull up a form where you'll fill out the required fields for a "
-  "project.", "Creating a project will take you to the project dashboard, which"
-  " is where you can view and change project details and access the map, data, "
-  "predictions, and settings associated with a project. To set layers and units"
-  " for a project, navigate to the Site Map page.", "Add layers to a "
-  "project from the Site Map page. Each layer requires an associated image to "
-  "be uploaded with it, and the corner points for a layer will correspond to "
-  "the corners of the entire project site.", "Additionally, add units"
-  " for a site on the Site Map page. Units will require coordinates for each "
-  "of their four corner points, as well as a sampling point interval which "
-  "marks the distance between samples taken within that unit.", "To view and "
-  "add project data, navigate to the Sample Data page from the project "
-  "dashboard. pXRF data can either be uploaded from a .csv file on your local "
-  "device or from a pXRF device using AirDroid.", "To upload data via AirDroid,"
-  " click on the corresponding button, which will take you to the AirDroid "
-  "Connections page. Click on the plus button in the lower right corner to add "
-  "a connection, which will pull a form in which you'll enter the IP address "
-  "and port number corresponding to the AirDroid app on your pXRF device.", 
-  "Once you make a connection, you'll be able to view a list of your "
-  "connections and an icon indicating the status of each (green means you're "
-  "successfully connected and ready to upload data from your device). You can "
-  "refresh a connection or click on a file icon to view the file system of your"
-  "connected device, which will allow you to select the file you want to "
-  "upload to the app.", "Once you have at least one unit and one layer created"
-  " for a project, you can assign your pXRF data files to locations within the "
-  "project site. To do so, navigate back to the Sample Data page and click on "
-  "the Assign Layers/Units button, which will allow you to select the unit and "
-  "layer "
-  "associated with that data file. Assigning data to a layer is necessary in "
-  "order to run predictions on that layer.", "To view and create predictions, "
-  "navigate to the Predictions page from the project dashboard, which will "
-  "display a list of predictions and their current status.", "Click on the plus"
-  " button to generate a new prediction. It will direct you to a form in which "
-  "you'll input the name and description of the prediction, as well as the "
-  "layer over which you want the prediction to run.", "Once your prediction is "
-  "created, you'll be taken to its individual page, where you can view and edit"
-  " its information and watch the status of the running prediction job.", "At "
-  "the bottom of the predictions page, you can view a map displaying the "
-  "output of the prediction job once it's finished running in the form of a "
-  "heatmap projected over the image of the corresponding layer. The toggle "
-  "button will switch between the map view and a list of text-formatted "
-  "prediction data."];
-
 /// A page providing a guide to using the app, documentation, troubleshooting
 /// tips, and contact information.
 class HelpPage extends StatefulWidget {
-  const HelpPage({super.key});
+  const HelpPage({super.key, required this.language});
+
+  final String language;
 
   @override
   State<HelpPage> createState() => _HelpPageState();
@@ -72,7 +30,7 @@ class _HelpPageState extends State<HelpPage> {
         Padding(
           padding: EdgeInsetsGeometry.symmetric(vertical: 16.0),
           child: Center(
-            child: Text("Help",
+            child: Text(text.help[widget.language]!,
               //dataSpec.fileName, 
               style: TextTheme.of(context).headlineLarge?.copyWith(
                 fontWeight: FontWeight.bold
@@ -84,7 +42,7 @@ class _HelpPageState extends State<HelpPage> {
           padding: const EdgeInsets.symmetric(vertical: 16.0),
           child: Center(
             child: Text(
-              "How to Use ArchaeoSight 2.0", 
+              text.howToUse[widget.language]!, 
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.bold, color: Colors.indigo
               )
@@ -95,9 +53,9 @@ class _HelpPageState extends State<HelpPage> {
           padding: const EdgeInsets.symmetric(vertical: 16.0),
           child: Center(
             child: Text(
-              "Project Creation", 
+              text.projectCreation[widget.language]!, 
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold, color: Colors.blue
+                fontWeight: FontWeight.bold
               )
             )
           )
@@ -125,11 +83,11 @@ class _HelpPageState extends State<HelpPage> {
                               padding: EdgeInsets.all(20.0),
                               child: 
                               Column(children:[
-                                Text("Step ${index + 1}",
+                                Text("${text.step[widget.language]!} ${index + 1}",
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold
                                       ),),
-                                Text(helpText[index]),
+                                Text(text.helpText[widget.language]![index]),
                               ]),
                             ),
                           ),
@@ -144,9 +102,9 @@ class _HelpPageState extends State<HelpPage> {
           padding: const EdgeInsets.symmetric(vertical: 16.0),
           child: Center(
             child: Text(
-              "pXRF Data Upload", 
+              text.pxrfDataUpload[widget.language]!, 
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold, color: Colors.blue
+                fontWeight: FontWeight.bold
               )
             )
           )
@@ -174,11 +132,11 @@ class _HelpPageState extends State<HelpPage> {
                               padding: EdgeInsets.all(20.0),
                               child: 
                               Column(children:[
-                                Text("Step ${index + 1}",
+                                Text("${text.step[widget.language]!} ${index + 1}",
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold
                                       ),),
-                                Text(helpText[index + 4]),
+                                Text(text.helpText[widget.language]![index + 4]),
                               ]),
                             ),
                           ),
@@ -193,9 +151,9 @@ class _HelpPageState extends State<HelpPage> {
           padding: const EdgeInsets.symmetric(vertical: 16.0),
           child: Center(
             child: Text(
-              "Running Predictions", 
+              text.runningPredictions[widget.language]!, 
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold, color: Colors.blue
+                fontWeight: FontWeight.bold
               )
             )
           )
@@ -223,11 +181,11 @@ class _HelpPageState extends State<HelpPage> {
                               padding: EdgeInsets.all(20.0),
                               child: 
                               Column(children:[
-                                Text("Step ${index + 1}",
+                                Text("${text.step[widget.language]!} ${index + 1}",
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold
                                       ),),
-                                Text(helpText[index + 8]),
+                                Text(text.helpText[widget.language]![index + 8]),
                               ]),
                             ),
                           ),

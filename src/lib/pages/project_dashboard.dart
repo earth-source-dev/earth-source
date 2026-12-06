@@ -46,7 +46,7 @@ class _ProjectDashboardState extends State<ProjectDashboard>
                 children: [
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: text.newName[widget.language]!,
+                      labelText: text.newProjectName[widget.language]!,
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
@@ -152,7 +152,7 @@ class _ProjectDashboardState extends State<ProjectDashboard>
                 context, MaterialPageRoute<void>(builder: 
                   (context) => MapPage(
                     startTabIndex: 0, 
-                    project: widget.project
+                    project: widget.project, language: widget.language
                   ),
                 )
               ),
@@ -171,7 +171,7 @@ class _ProjectDashboardState extends State<ProjectDashboard>
             child: FloatingActionButton(
               onPressed: () => Navigator.push(
                 context, MaterialPageRoute<void>(builder: 
-                  (context) => DataPage(project: widget.project),
+                  (context) => DataPage(project: widget.project, language: widget.language),
                 )
               ),
               child: ButtonContent(
@@ -192,7 +192,7 @@ class _ProjectDashboardState extends State<ProjectDashboard>
             child: FloatingActionButton(
                 onPressed: () => Navigator.push(
                   context, MaterialPageRoute<void>(builder: 
-                    (context) => PredictionsPage(project: widget.project),
+                    (context) => PredictionsPage(project: widget.project, language: widget.language),
                   )
                 ),
               child: ButtonContent(
@@ -214,7 +214,7 @@ class _ProjectDashboardState extends State<ProjectDashboard>
                 onPressed: () => Navigator.push(
                   context, 
                   MaterialPageRoute<void>(builder: 
-                    (context) => ProjectSettings(project: widget.project),
+                    (context) => ProjectSettings(project: widget.project, language: widget.language),
                   )
                 ),
               child: ButtonContent(

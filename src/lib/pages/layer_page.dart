@@ -5,17 +5,20 @@ import 'dart:io' as io;
 import 'package:file_picker/file_picker.dart' as file_picker;
 import 'dart:convert' as convert;
 import 'dart:typed_data' as typed_data;
+import '../utilities/text.dart' as text;
 
 /// A stateful widget for the page for an individual layer, with the 
 /// corresponding project and layer as a required field.
 class LayerPage extends StatefulWidget 
 {
-  const LayerPage({super.key, required this.project, required this.layer});
+  const LayerPage({super.key, required this.project, required this.layer, required this.language});
 
   /// The current project being viewed.
   final api.Project project;
   /// The current layer being viewed.
   final api.Layer layer;
+
+  final String language;
 
   @override
   State<LayerPage> createState() => _LayerPageState();
@@ -49,12 +52,12 @@ class _LayerPageState extends State<LayerPage>
               child: Column(
                 children: [
                   TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: "Enter new name:",
+                    decoration: InputDecoration(
+                      labelText: text.newName[widget.language]!,
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter a value for the new name';
+                        return text.newNameValid[widget.language]!;
                       }
                       return null;
                     },
@@ -70,7 +73,7 @@ class _LayerPageState extends State<LayerPage>
           ),
           actions: [
             ElevatedButton(
-              child: const Text("Submit"),
+              child: Text(text.submit[widget.language]!),
               onPressed: () async {
                 formKey.currentState!.save();
                 await widget.project.updateLayer(
@@ -106,12 +109,12 @@ class _LayerPageState extends State<LayerPage>
               child: Column(
                 children: [
                   TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: "Enter new description:",
+                    decoration: InputDecoration(
+                      labelText: text.newDescription[widget.language]!,
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter a value for the new description';
+                        return text.newDescriptionValid[widget.language]!;
                       }
                       return null;
                     },
@@ -127,7 +130,7 @@ class _LayerPageState extends State<LayerPage>
           ),
           actions: [
             ElevatedButton(
-              child: const Text("Submit"),
+              child: Text(text.submit[widget.language]!),
               onPressed: () async {
                 formKey.currentState!.save();
                 await widget.project.updateLayer(
@@ -179,10 +182,10 @@ class _LayerPageState extends State<LayerPage>
               key: formKey,
               child: Column(
                 children: [
-                  Text("Warning: this will delete your previous image!"),
+                  Text(text.imageWarning[widget.language]!),
                   TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: "Enter layer image name:",
+                    decoration: InputDecoration(
+                      labelText: text.layerImage[widget.language]!,
                     ),
                     onSaved: (value) async {
                       imageName = value!;
@@ -192,7 +195,7 @@ class _LayerPageState extends State<LayerPage>
                     padding: const EdgeInsets.symmetric(vertical: 16.0),
                     child: ElevatedButton(
                       onPressed: loadImage,
-                      child: Text("Upload image"),
+                      child: Text(text.uploadImage[widget.language]!),
                     )
                   ),
                 ],
@@ -201,7 +204,7 @@ class _LayerPageState extends State<LayerPage>
           ),
           actions: [
             ElevatedButton(
-              child: Text("Save Changes"),
+              child: Text(text.submitEdits[widget.language]!),
               onPressed: () async {
                 formKey.currentState!.save();
 
@@ -220,7 +223,7 @@ class _LayerPageState extends State<LayerPage>
               },
             ),
             ElevatedButton(
-              child: const Text("Cancel"),
+              child: Text(text.cancel[widget.language]!),
               onPressed: () => Navigator.of(context).pop(),
             ),
           ]
@@ -239,7 +242,7 @@ class _LayerPageState extends State<LayerPage>
     // Check if no units have been created yet.
     if (widget.project.dataAssignments[widget.layer.id]! == {})
     {
-      return ("No data assigned to this layer as of yet!");
+      return (text.notAssigned[widget.language]!);
     }
 
     widget.project.dataAssignments[widget.layer.id]!.forEach((unitId, dataId) {
@@ -259,7 +262,7 @@ class _LayerPageState extends State<LayerPage>
     // Check if no data has been assigned to any of the units in the layer.
     if (specsAssigned == 0)
     {
-      return ("No data assigned to this layer as of yet!");
+      return (text.notAssigned[widget.language]!);
     }
 
     return assignments.substring(0, assignments.length - 1);
@@ -296,7 +299,7 @@ class _LayerPageState extends State<LayerPage>
           child: FloatingActionButton(
             onPressed: () => Navigator.push(context, MaterialPageRoute<void>(
               builder:
-                (context) => MapPage(startTabIndex: 1, project: widget.project),
+                (context) => MapPage(startTabIndex: 1, project: widget.project, language: widget.language),
             )),
             child: const Icon(Icons.arrow_circle_left)
           )
@@ -337,7 +340,7 @@ class _LayerPageState extends State<LayerPage>
                 ),
                 children: <TextSpan>[
                   TextSpan(
-                    text: 'Assigned Data: ',
+                    text: text.assignedData[widget.language]!,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   TextSpan(text: assignments),
@@ -356,7 +359,7 @@ class _LayerPageState extends State<LayerPage>
             width: MediaQuery.of(context).size.width - 50,
             child: FloatingActionButton(
               onPressed: changeName,
-              child: ButtonContent(icon: Icons.edit, text: "Change Name"),
+              child: ButtonContent(icon: Icons.edit, text: text.changeName[widget.language]!),
             )
           )
         ),
@@ -372,7 +375,7 @@ class _LayerPageState extends State<LayerPage>
               onPressed: changeDescription,
               child: ButtonContent(
                 icon: Icons.edit, 
-                text: "Change Description"
+                text: text.changeDescription[widget.language]!
               ),
             )
           )
@@ -389,7 +392,7 @@ class _LayerPageState extends State<LayerPage>
               onPressed: changeImage,
               child: ButtonContent(
                 icon: Icons.edit, 
-                text: "Change Image"
+                text: text.changeImage[widget.language]!
               ),
             )
           )
@@ -398,7 +401,7 @@ class _LayerPageState extends State<LayerPage>
           padding: EdgeInsetsGeometry.symmetric(vertical: 16.0),
           child: Center(
             child: Text(
-              "Prediction Jobs", 
+              text.predictionJobs[widget.language]!, 
               style: TextTheme.of(context).headlineMedium?.copyWith(
                 fontWeight: FontWeight.bold
               )
@@ -414,7 +417,7 @@ class _LayerPageState extends State<LayerPage>
             jobs.isEmpty
             ?
               Center(child: Text(
-                "No prediction jobs have been run on this layer yet!"
+                text.noJobs[widget.language]!
               ))
             :
               ListView.builder(
@@ -440,6 +443,7 @@ class _LayerPageState extends State<LayerPage>
                           status: jobs[index].status, 
                           timeCreated: jobs[index].createdAt.toString(), 
                           timeUpdated: jobs[index].lastUpdated.toString(),
+                          language: widget.language
                         )
                       )
                     )
@@ -506,6 +510,7 @@ class JobFields extends StatelessWidget {
     required this.status,
     required this.timeCreated,
     required this.timeUpdated,
+    required this.language
   });
 
   /// Name of the job.
@@ -518,6 +523,8 @@ class JobFields extends StatelessWidget {
   final String timeCreated;
   /// Time at which the job was last updated.
   final String timeUpdated;
+
+  final String language;
 
   @override
   Widget build(BuildContext context) {
@@ -543,7 +550,7 @@ class JobFields extends StatelessWidget {
           ),
         ),
         Text(
-          "Status: ${api.statusList[status.index]}",
+          "${text.status[language]!}: ${text.statusList[language]![status.index]}",
           maxLines: 1,
           overflow: .ellipsis,
           style: TextStyle(
@@ -552,13 +559,13 @@ class JobFields extends StatelessWidget {
           ),
         ),
         Text(
-          "Created At: $timeCreated",
+          "${text.createdAt[language]!}: $timeCreated",
           maxLines: 1,
           overflow: .ellipsis,
           style: const TextStyle(fontSize: 15.0),
         ),
         Text(
-          "Last Modified: $timeUpdated",
+          "${text.lastModified[language]!}: $timeUpdated",
           maxLines: 1,
           overflow: .ellipsis,
           style: const TextStyle(fontSize: 15.0),
