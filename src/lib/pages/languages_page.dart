@@ -36,44 +36,44 @@ class _LanguagesPageState extends State<LanguagesPage> {
       body:
       Column(children: [
         Form(
-              key: formKey,
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 16.0),
-                    child: Text(text.selectLanguage[widget.language]!)
-                  ),
-                  DropdownButton(
-                    value: currentLanguage,
-                    icon: const Icon(Icons.keyboard_arrow_down),
-                    items: languages
-                      .map<DropdownMenuItem<String>>((language) {
-                        return DropdownMenuItem<String>(
-                          value: language,
-                          child: Text(language),
-                        );
-                      })
-                      .toList(),
-                    onChanged: (String? newValue) async {
-                      setState(() => currentLanguage = newValue!);
-                    },
-                  )
-                ],
-              ),
-            ),
-            ElevatedButton(
-              child: Text(text.setLanguage[widget.language]!),
-              onPressed: () async {
-                formKey.currentState!.save();
+          key: formKey,
+          child: Column(
+            children: [
+              Center(child: Padding(
+                padding: const EdgeInsets.only(top: 16.0),
+                child: Text(text.selectLanguage[widget.language]!)
+              )),
+              DropdownButton(
+                value: currentLanguage,
+                icon: const Icon(Icons.keyboard_arrow_down),
+                items: languages
+                  .map<DropdownMenuItem<String>>((language) {
+                    return DropdownMenuItem<String>(
+                      value: language,
+                      child: Text(language),
+                    );
+                  })
+                  .toList(),
+                onChanged: (String? newValue) async {
+                  setState(() => currentLanguage = newValue!);
+                },
+              )
+            ],
+          ),
+        ),
+        ElevatedButton(
+          child: Text(text.setLanguage[widget.language]!),
+          onPressed: () async {
+            formKey.currentState!.save();
 
-                api.NetworkService networkService = 
-                  await api.NetworkService.getInstance();
-                
-                networkService.setLanguage(currentLanguage);
+            api.NetworkService networkService = 
+              await api.NetworkService.getInstance();
+            
+            await networkService.setLanguage(currentLanguage);
 
-                widget.callback(currentLanguage);
-              },
-            ),
+            widget.callback(currentLanguage);
+          },
+        ),
       ]),
     );
     }

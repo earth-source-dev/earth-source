@@ -27,6 +27,8 @@ class _HomePageState extends State<HomePage> {
   bool isLanguageChanged = false;
   /// Stores the value for the updated language.
   String updatedLanguage = "";
+  /// Index that the navigation controller begins at.
+  int currentIndex = 1;
 
   /// Function to call back to when the user changes their language on the
   /// Languages page.
@@ -35,12 +37,13 @@ class _HomePageState extends State<HomePage> {
     setState(() {
       isLanguageChanged = true;
       updatedLanguage = newLanguage;
+      currentIndex = 0;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    controller.index = 1;
+    controller.index = currentIndex;
     return cupertino.CupertinoTabScaffold(
       controller: controller,
       tabBar: cupertino.CupertinoTabBar(

@@ -685,9 +685,9 @@ const Map<String, String> notAssigned = {
 
 const Map<String, String> assignedData = {
   "English": "Assigned Data: ",
-  "Espanol": "Datos asignados:",
-  "Deutsch": "Zugewiesene Daten:",
-  "Italiano": "Dati assegnati:"
+  "Espanol": "Datos asignados: ",
+  "Deutsch": "Zugewiesene Daten: ",
+  "Italiano": "Dati assegnati: "
 };
 
 const Map<String, String> changeName = {
