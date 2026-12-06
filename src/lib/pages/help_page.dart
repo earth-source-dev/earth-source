@@ -13,7 +13,7 @@ const List<String> helpImages = [
 /// tips, and contact information.
 class HelpPage extends StatefulWidget {
   const HelpPage({super.key, required this.language});
-
+  /// User's current language.
   final String language;
 
   @override
@@ -83,10 +83,12 @@ class _HelpPageState extends State<HelpPage> {
                               padding: EdgeInsets.all(20.0),
                               child: 
                               Column(children:[
-                                Text("${text.step[widget.language]!} ${index + 1}",
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold
-                                      ),),
+                                Text(
+                                  "${text.step[widget.language]!} ${index + 1}",
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold
+                                  )
+                                ),
                                 Text(text.helpText[widget.language]![index]),
                               ]),
                             ),
@@ -132,11 +134,15 @@ class _HelpPageState extends State<HelpPage> {
                               padding: EdgeInsets.all(20.0),
                               child: 
                               Column(children:[
-                                Text("${text.step[widget.language]!} ${index + 1}",
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold
-                                      ),),
-                                Text(text.helpText[widget.language]![index + 4]),
+                                Text(
+                                  "${text.step[widget.language]!} ${index + 1}",
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold
+                                  )
+                                ),
+                                Text(
+                                  text.helpText[widget.language]![index + 4]
+                                ),
                               ]),
                             ),
                           ),
@@ -181,11 +187,15 @@ class _HelpPageState extends State<HelpPage> {
                               padding: EdgeInsets.all(20.0),
                               child: 
                               Column(children:[
-                                Text("${text.step[widget.language]!} ${index + 1}",
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold
-                                      ),),
-                                Text(text.helpText[widget.language]![index + 8]),
+                                Text(
+                                  "${text.step[widget.language]!} ${index + 1}",
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold
+                                  )
+                                ),
+                                Text(
+                                  text.helpText[widget.language]![index + 8]
+                                ),
                               ]),
                             ),
                           ),

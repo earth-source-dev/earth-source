@@ -29,6 +29,7 @@ class MapPage extends StatefulWidget
   /// The starting index for which tab to display within the map page.
   final int startTabIndex;
 
+  /// User's current language.
   final String language;
 
   @override
@@ -51,7 +52,10 @@ class _MapPageState extends State<MapPage>
             padding: EdgeInsetsGeometry.all(5.0),
             child: FloatingActionButton(
               onPressed: () => Navigator.push(context, MaterialPageRoute<void>(
-                builder: (context) => ProjectDashboard(project: widget.project, language: widget.language),
+                builder: (context) => ProjectDashboard(
+                  project: widget.project, 
+                  language: widget.language
+                ),
               )),
               child: const Icon(Icons.arrow_circle_left)
             )
@@ -1059,7 +1063,9 @@ class _LayersState extends State<Layers>
 
                                   if (!snapshot.hasData) {
                                     return Center(
-                                      child: Text(text.loadingImage[widget.language]!)
+                                      child: Text(
+                                        text.loadingImage[widget.language]!
+                                      )
                                     );
                                   }
 

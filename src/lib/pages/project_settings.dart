@@ -7,12 +7,16 @@ import '../utilities/text.dart' as text;
 /// as a required field.
 class ProjectSettings extends StatefulWidget
 {
-  // Id of the current project.
+  /// Id of the current project.
   final api.Project project;
-
+  /// User's current language.
   final String language; 
 
-  const ProjectSettings({super.key, required this.project, required this.language});
+  const ProjectSettings({
+    super.key, 
+    required this.project, 
+    required this.language
+  });
 
   @override
   State<ProjectSettings> createState() => _ProjectSettingsState();

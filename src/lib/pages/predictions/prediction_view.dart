@@ -21,7 +21,7 @@ class PredictionView extends StatefulWidget {
   final api.Project project;
   /// The prediction job currently being displayed.
   final api.PredictionJob predictionJob;
-
+  /// User's current language.
   final String language;
 
   @override
@@ -322,7 +322,10 @@ class _PredictionViewState extends State<PredictionView> {
                 padding: EdgeInsetsGeometry.all(5.0),
                 child: FloatingActionButton(
                   onPressed: () => Navigator.push(context, MaterialPageRoute<void>(
-                    builder: (context) => PredictionsPage(project: widget.project, language: widget.language),
+                    builder: (context) => PredictionsPage(
+                      project: widget.project, 
+                      language: widget.language
+                    ),
                   )),
                   child: const Icon(Icons.arrow_circle_left)
                 )
@@ -558,7 +561,8 @@ class _PredictionViewState extends State<PredictionView> {
                       ),
                       TextSpan(
                         text: 
-                        " - ${(probabilityThreshold + thresholdInterval).toStringAsFixed(2)} ${text.to[widget.language]!} "
+                        " - ${(probabilityThreshold + thresholdInterval).toStringAsFixed(2)}"
+                        " ${text.to[widget.language]!} "
                         "${(probabilityThreshold + thresholdInterval * 2).toStringAsFixed(2)}",
                         style: TextStyle(
                           fontSize: 15.0, 
@@ -587,7 +591,8 @@ class _PredictionViewState extends State<PredictionView> {
                       ),
                       TextSpan(
                         text: 
-                        " - ${(probabilityThreshold + thresholdInterval * 2).toStringAsFixed(2)} ${text.to[widget.language]!} "
+                        " - ${(probabilityThreshold + thresholdInterval * 2).toStringAsFixed(2)}"
+                        " ${text.to[widget.language]!} "
                         "${(probabilityThreshold + thresholdInterval * 3).toStringAsFixed(2)}",
                         style: TextStyle(
                           fontSize: 15.0, 
@@ -616,7 +621,8 @@ class _PredictionViewState extends State<PredictionView> {
                       ),
                       TextSpan(
                         text: 
-                        " - ${(probabilityThreshold + thresholdInterval * 3).toStringAsFixed(2)} ${text.to[widget.language]!} "
+                        " - ${(probabilityThreshold + thresholdInterval * 3).toStringAsFixed(2)}"
+                        " ${text.to[widget.language]!} "
                         "${(probabilityThreshold + thresholdInterval * 4).toStringAsFixed(2)}",
                         style: TextStyle(
                           fontSize: 15.0, 
@@ -679,9 +685,13 @@ class _PredictionViewState extends State<PredictionView> {
                           )> snapshot
                         ) 
                         => !snapshot.hasData
-                          ? Center(child: Text(text.errorPredictions[widget.language]!))
+                          ? Center(child: Text(
+                            text.errorPredictions[widget.language]!
+                          ))
                           : snapshot.data!.$1.isEmpty 
-                            ? Center(child: Text(text.noPredictions[widget.language]!))
+                            ? Center(child: Text(
+                              text.noPredictions[widget.language]!
+                            ))
                             :
                               visualizer.Visualizer(
                                 predictionCoords: snapshot.data!.$1,
@@ -705,9 +715,13 @@ class _PredictionViewState extends State<PredictionView> {
                           )> snapshot
                         ) 
                         => !snapshot.hasData
-                          ? Center(child: Text(text.errorPredictions[widget.language]!))
+                          ? Center(child: Text(
+                            text.errorPredictions[widget.language]!
+                          ))
                           : snapshot.data!.$1.isEmpty 
-                            ? Center(child: Text(text.noPredictions[widget.language]!))
+                            ? Center(child: Text(
+                              text.noPredictions[widget.language]!
+                            ))
                             : 
                               visualizer.TextDisplay(
                                 predictionCoords: snapshot.data!.$1, 

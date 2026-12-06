@@ -4,10 +4,16 @@ import '../utilities/text.dart' as text;
 
 /// A page enabling the user to change between languages.
 class LanguagesPage extends StatefulWidget {
-  const LanguagesPage({super.key, required this.language, required this.callback});
+  const LanguagesPage({
+    super.key, 
+    required this.language, 
+    required this.callback
+  });
 
+  /// User's current language.
   final String language;
-
+  /// Function to call back to to ensure the change in language is reflected
+  /// in the nav bar.
   final Function callback;
 
   @override
@@ -16,9 +22,10 @@ class LanguagesPage extends StatefulWidget {
 
 /// The mutable state of the languages page.
 class _LanguagesPageState extends State<LanguagesPage> {
-
+  
+  /// List of languages to choose from.
   List<String> languages = ["English", "Espanol", "Deutsch", "Italiano"];
-
+  /// Variable to store the language selected from the dropdown menu.
   String currentLanguage = "English";
 
   @override

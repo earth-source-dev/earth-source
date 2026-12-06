@@ -15,7 +15,7 @@ class DataPage extends StatefulWidget
 
   /// The id of the current project.
   final api.Project project;
-
+  /// User's current language.
   final String language;
 
   @override
@@ -511,7 +511,10 @@ class _DataPageState extends State<DataPage>
           child: FloatingActionButton(
             onPressed: () => Navigator.push(context, MaterialPageRoute<void>(
               builder:
-                (context) => ProjectDashboard(project: widget.project, language: widget.language),
+                (context) => ProjectDashboard(
+                  project: widget.project, 
+                  language: widget.language
+                ),
             )),
             child: const Icon(Icons.arrow_circle_left)
           )
@@ -559,7 +562,10 @@ class _DataPageState extends State<DataPage>
                           onPressed: () => Navigator.push(
                             context, 
                             MaterialPageRoute<void>(builder: (context) => 
-                              ConnectionsPage(project: widget.project, language: widget.language),
+                              ConnectionsPage(
+                                project: widget.project, 
+                                language: widget.language
+                              ),
                             )
                           ),
                           child: Image.asset(
@@ -819,13 +825,18 @@ class _DataPageState extends State<DataPage>
 /// A modal that displays the selected data file.
 class DataDisplay extends StatefulWidget
 {
-  const DataDisplay({super.key, required this.project, required this.dataSpec, required this.language});
+  const DataDisplay({
+    super.key, 
+    required this.project, 
+    required this.dataSpec, 
+    required this.language
+  });
 
   /// The id of the current project.
   final api.Project project;
   /// The data spec currently being viewed.
   final api.DataSpec dataSpec;
-
+  /// User's current language.
   final String language;
 
   @override
@@ -872,7 +883,9 @@ class _DataDisplayState extends State<DataDisplay>
           formattedLine += '|';
           formattedLine += '\t';
         }
-        dataStringList.add(formattedLine.substring(0, formattedLine.length - 2));
+        dataStringList.add(
+          formattedLine.substring(0, formattedLine.length - 2)
+        );
       }
     }
 

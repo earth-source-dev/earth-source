@@ -73,9 +73,16 @@ Future<void> pingConnections() async {
 /// Page for managing AirDroid connections.
 class ConnectionsPage extends StatefulWidget
 {
+  /// The current project being viewed.
   final api.Project project;
+  /// User's current language.
   final String language;
-  const ConnectionsPage({ required this.project, required this.language, super.key });
+  
+  const ConnectionsPage({ 
+    required this.project, 
+    required this.language, 
+    super.key 
+  });
 
   @override
   State<ConnectionsPage> createState()

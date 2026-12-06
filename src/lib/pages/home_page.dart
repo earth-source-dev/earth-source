@@ -10,7 +10,8 @@ import './projects_page.dart';
 /// can be accessed.
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.language});
- 
+  
+  /// User's current language.
   final String language;
 
   @override
@@ -22,10 +23,13 @@ class _HomePageState extends State<HomePage> {
   final cupertino.CupertinoTabController controller = 
     cupertino.CupertinoTabController();
 
+  /// Tracks whether the user's language has been changed.
   bool isLanguageChanged = false;
-
+  /// Stores the value for the updated language.
   String updatedLanguage = "";
 
+  /// Function to call back to when the user changes their language on the
+  /// Languages page.
   void changeLanguage(String newLanguage) async 
   {
     setState(() {

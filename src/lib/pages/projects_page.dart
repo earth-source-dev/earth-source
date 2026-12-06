@@ -9,7 +9,7 @@ import '../utilities/text.dart' as text;
 class UserProjectsPage extends StatefulWidget 
 {
   const UserProjectsPage({super.key, required this.language});
-
+  /// User's current language.
   final String language;
 
   @override
@@ -312,7 +312,8 @@ class _UserProjectsPageState extends State<UserProjectsPage>
                   projectName, 
                   projectDescription,
                   int.parse(zoneValue),
-                  (hemisphere == "Southern" || hemisphere == "Sureño" || hemisphere == "Südlich" || hemisphere == "Meridionale"),
+                  (hemisphere == "Southern" || hemisphere == "Sureño" || 
+                    hemisphere == "Südlich" || hemisphere == "Meridionale"),
                   [
                     (easting: eastings[0], northing: northings[0]), 
                     (easting: eastings[1], northing: northings[1]),  
@@ -408,7 +409,10 @@ class _UserProjectsPageState extends State<UserProjectsPage>
                       if (!context.mounted) return;
 
                       Navigator.push(context, MaterialPageRoute<void>(
-                        builder: (context) => ProjectDashboard(project: project, language: widget.language)
+                        builder: (context) => ProjectDashboard(
+                          project: project, 
+                          language: widget.language
+                        )
                       ));
                     },
                     child: Card(

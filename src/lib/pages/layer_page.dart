@@ -11,13 +11,18 @@ import '../utilities/text.dart' as text;
 /// corresponding project and layer as a required field.
 class LayerPage extends StatefulWidget 
 {
-  const LayerPage({super.key, required this.project, required this.layer, required this.language});
+  const LayerPage({
+    super.key, 
+    required this.project, 
+    required this.layer, 
+    required this.language
+  });
 
   /// The current project being viewed.
   final api.Project project;
   /// The current layer being viewed.
   final api.Layer layer;
-
+  /// User's current language.
   final String language;
 
   @override
@@ -299,7 +304,11 @@ class _LayerPageState extends State<LayerPage>
           child: FloatingActionButton(
             onPressed: () => Navigator.push(context, MaterialPageRoute<void>(
               builder:
-                (context) => MapPage(startTabIndex: 1, project: widget.project, language: widget.language),
+                (context) => MapPage(
+                  startTabIndex: 1, 
+                  project: widget.project, 
+                  language: widget.language
+                ),
             )),
             child: const Icon(Icons.arrow_circle_left)
           )
@@ -359,7 +368,10 @@ class _LayerPageState extends State<LayerPage>
             width: MediaQuery.of(context).size.width - 50,
             child: FloatingActionButton(
               onPressed: changeName,
-              child: ButtonContent(icon: Icons.edit, text: text.changeName[widget.language]!),
+              child: ButtonContent(
+                icon: Icons.edit, 
+                text: text.changeName[widget.language]!
+              ),
             )
           )
         ),
@@ -550,7 +562,8 @@ class JobFields extends StatelessWidget {
           ),
         ),
         Text(
-          "${text.status[language]!}: ${text.statusList[language]![status.index]}",
+          "${text.status[language]!}: "
+          "${text.statusList[language]![status.index]}",
           maxLines: 1,
           overflow: .ellipsis,
           style: TextStyle(

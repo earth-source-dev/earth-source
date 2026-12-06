@@ -8,11 +8,15 @@ import '../../utilities/text.dart' as text;
 /// the current project as a required field.
 class PredictionsPage extends StatefulWidget 
 {
-  const PredictionsPage({super.key, required this.project, required this.language});
+  const PredictionsPage({
+    super.key, 
+    required this.project, 
+    required this.language
+  });
 
   /// The current project being viewed.
   final api.Project project;
-
+  /// User's current language.
   final String language;
 
   @override
@@ -304,7 +308,10 @@ class _PredictionsPageState extends State<PredictionsPage>
           child: FloatingActionButton(
             onPressed: () => Navigator.push(context, MaterialPageRoute<void>(
               builder:
-                (context) => ProjectDashboard(project: project, language: widget.language),
+                (context) => ProjectDashboard(
+                  project: project, 
+                  language: widget.language
+                ),
             )),
             child: const Icon(Icons.arrow_circle_left)
           )
@@ -342,7 +349,8 @@ class _PredictionsPageState extends State<PredictionsPage>
             padding: EdgeInsetsGeometry.symmetric(vertical: 10.0), 
             child: Center(
               child: Text(
-                "${text.runningJob[widget.language]!} $currentPrediction - ${text.appearBelow[widget.language]!}"
+                "${text.runningJob[widget.language]!} $currentPrediction - "
+                "${text.appearBelow[widget.language]!}"
               )
             )
           ),

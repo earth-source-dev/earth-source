@@ -11,11 +11,15 @@ import '../utilities/text.dart' as text;
 /// as a required field.
 class ProjectDashboard extends StatefulWidget 
 {
-  const ProjectDashboard({super.key, required this.project, required this.language});
+  const ProjectDashboard({
+    super.key, 
+    required this.project, 
+    required this.language
+  });
 
   /// The current project being viewed.
   final api.Project project;
-
+  /// User's current language.
   final String language;
 
   @override
@@ -156,7 +160,10 @@ class _ProjectDashboardState extends State<ProjectDashboard>
                   ),
                 )
               ),
-              child: ButtonContent(icon: Icons.map_outlined, text: text.siteMap[widget.language]!),
+              child: ButtonContent(
+                icon: Icons.map_outlined, 
+                text: text.siteMap[widget.language]!
+              ),
             )
           )
         ),
@@ -171,7 +178,10 @@ class _ProjectDashboardState extends State<ProjectDashboard>
             child: FloatingActionButton(
               onPressed: () => Navigator.push(
                 context, MaterialPageRoute<void>(builder: 
-                  (context) => DataPage(project: widget.project, language: widget.language),
+                  (context) => DataPage(
+                    project: widget.project, 
+                    language: widget.language
+                  ),
                 )
               ),
               child: ButtonContent(
@@ -192,7 +202,10 @@ class _ProjectDashboardState extends State<ProjectDashboard>
             child: FloatingActionButton(
                 onPressed: () => Navigator.push(
                   context, MaterialPageRoute<void>(builder: 
-                    (context) => PredictionsPage(project: widget.project, language: widget.language),
+                    (context) => PredictionsPage(
+                      project: widget.project, 
+                      language: widget.language
+                    ),
                   )
                 ),
               child: ButtonContent(
@@ -214,7 +227,10 @@ class _ProjectDashboardState extends State<ProjectDashboard>
                 onPressed: () => Navigator.push(
                   context, 
                   MaterialPageRoute<void>(builder: 
-                    (context) => ProjectSettings(project: widget.project, language: widget.language),
+                    (context) => ProjectSettings(
+                      project: widget.project, 
+                      language: widget.language
+                    ),
                   )
                 ),
               child: ButtonContent(
