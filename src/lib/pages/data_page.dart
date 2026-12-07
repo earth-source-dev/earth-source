@@ -169,19 +169,19 @@ class _DataPageState extends State<DataPage>
       );
     }
     else {
-      String assignedLayer = layerNames[0];
-      String assignedUnit = unitNames[0];
+      String layerId = widget.project.layers[0].id;
+      String unitId = widget.project.units[0].id;
 
       // If the data spec has already been assigned to a layer and unit, find
       // that assignment to set the initial value of the dropdown menu.
       // (Otherwise, the initial value will be the first layer/unit by default.)
-      widget.project.dataAssignments.forEach((layerId, assignment) => 
-        assignment.forEach((unitId, dataSpec) {
+      widget.project.dataAssignments.forEach((asLayerId, assignment) => 
+        assignment.forEach((asUnitId, dataSpec) {
           if (dataSpec == dataId) {
-            assignedLayer = (widget.project.layers.firstWhere(
-              (layer) => layer.id == layerId)).name;
-            assignedUnit = (widget.project.units.firstWhere(
-              (unit) => unit.id == unitId)).name;
+            layerId = (widget.project.layers.firstWhere(
+              (layer) => layer.id == asLayerId)).id;
+            unitId = (widget.project.units.firstWhere(
+              (unit) => unit.id == asUnitId)).id;
           }
         })
       );
@@ -203,16 +203,16 @@ class _DataPageState extends State<DataPage>
                     ),
                     DropdownButtonFormField(
                       key: dropdownStateLayer,
-                      initialValue: assignedLayer,
-                      items: layerNames.map((value) {
+                      initialValue: layerId,
+                      items: widget.project.layers.map((layer) {
                         return DropdownMenuItem<String>(
-                          value: value,
-                          child: Text(value),
+                          value: layer.id,
+                          child: Text(layer.name),
                         );
                       }).toList(),
                       onChanged: (value) {
                         setState(() {
-                          assignedLayer = value!;
+                          layerId = value!;
                         });
                       },
                     ),
@@ -222,16 +222,16 @@ class _DataPageState extends State<DataPage>
                     ),
                     DropdownButtonFormField(
                       key: dropdownStateUnit,
-                      initialValue: assignedUnit,
-                      items: unitNames.map((value) {
+                      initialValue: unitId,
+                      items: widget.project.units.map((unit) {
                         return DropdownMenuItem<String>(
-                          value: value,
-                          child: Text(value),
+                          value: unit.id,
+                          child: Text(unit.name),
                         );
                       }).toList(),
                       onChanged: (value) {
                         setState(() {
-                          assignedUnit = value!;
+                          unitId = value!;
                         });
                       },
                     ),
@@ -244,13 +244,6 @@ class _DataPageState extends State<DataPage>
                 child: Text(text.submitAssign[widget.language]!),
                 onPressed: () async {
                   formKey.currentState!.save();
-
-                  // Get the id of the layer and unit corresponding to the 
-                  // options the user selected.
-                  String layerId = (widget.project.layers.firstWhere(
-                    (layer) => layer.name == assignedLayer)).id;
-                  String unitId = (widget.project.units.firstWhere(
-                    (unit) => unit.name == assignedUnit)).id;
 
                   // Assign data on the backend and set dataAssignments on the
                   // frontend.
