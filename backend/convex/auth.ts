@@ -1,5 +1,5 @@
 import { UnauthorizedError, ResourceConflictError } from "./errors";
-import { zodInternalQuery, zodMutation } from "./builders";
+import { zodInternalQuery, zodMutation, zodQuery } from "./builders";
 import { internal } from "./_generated/api";
 import { QueryCtx, ActionCtx, MutationCtx } from "./_generated/server";
 import { DbUser, zDbUser } from "./schema";
@@ -22,10 +22,10 @@ export const storeUser = zodMutation({
     if (identity === null) throw new UnauthorizedError("User is not authenticated.");
 
     const existingUser = await ctx.db
-      .query("users")
-      .withIndex("by_token", q => q.eq("token", identity.tokenIdentifier))
-      .unique();
-
+        .query("users")
+        .withIndex("by_token", q => q.eq("token", identity.tokenIdentifier))
+        .unique();
+      
     if (existingUser !== null)
       throw new ResourceConflictError("User with token already exists");
 
@@ -36,9 +36,23 @@ export const storeUser = zodMutation({
   }
 });
 
+export const userExists = zodQuery({
+  args: {},
+  handler: async (ctx): Promise<boolean> => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (identity === null) throw new UnauthorizedError("User is not authenticated.");
+
+    const user = await ctx.runQuery(
+        internal.auth.getUserByToken,
+        { token: identity.tokenIdentifier }
+    ) as DbUser | null;
+
+    return user !== null;
+  }
+})
+
 /**
  * Helper function that authenticates the user, throwing an
- * {@link UnauthorizedError} if no credentials are provided.
  * {@link UnauthorizedError} if no credentials are provided or the user isn't
  * registered.
  * @param ctx The Convex-provided endpoint context.
@@ -46,21 +60,18 @@ export const storeUser = zodMutation({
  */
 export async function authenticateUser(ctx: QueryCtx | MutationCtx | ActionCtx): Promise<Id<"users">>
 {
-  // TODO: implement actual authentication
+    const identity = await ctx.auth.getUserIdentity();
 
-  // const identity = await ctx.auth.getUserIdentity();
+    if (identity === null) 
+        throw new UnauthorizedError("User is not authenticated.");
 
-  // if (identity === null) 
-  //   throw new UnauthorizedError("User is not authenticated.");
-  // const user = await ctx.runQuery(
-  //   internal.auth.getUserByToken,
-  //   { token: identity.tokenIdentifier }
-  // ) as DbUser | null;
+    const user = await ctx.runQuery(
+        internal.auth.getUserByToken,
+        { token: identity.tokenIdentifier }
+    ) as DbUser | null;
 
-  // if (user === null) 
-  //   throw new UnauthorizedError("User is not registered.");
+    if (user === null)
+      throw new UnauthorizedError("User is not registered.");
 
-  // return user._id;
-
-  return "jx708grq7zk0fk18jgrdegb2bx8gyr3r" as Id<"users">; // replace with your own user ID
-} 
+    return user._id;
+}

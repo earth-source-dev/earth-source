@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import './pages/login_page.dart';
 
-void main() async
+void main()
 {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const MyApp());
 }
 

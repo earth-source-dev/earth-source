@@ -152,25 +152,29 @@ class LoginPageState extends State<LoginPage>
             onPressed: () async {
               api.NetworkService networkService = 
                 await api.NetworkService.getInstance();
+              
+              bool isAuthenticated = await networkService.login();
+              if (!isAuthenticated) return;
 
-              // Temporarily setting authentication to true so the app can be
-              // accessed for testing purposes
-              bool isAuthenticated = true;
-              //bool isAuthenticated = await 
-              //  networkService.authenticateUser();
-              if (isAuthenticated) {
-                String language = await networkService.getLanguage();
-                if (context.mounted) {
-                  Navigator.push(context, MaterialPageRoute<void>(
-                    builder: (context) => HomePage(language: language)
-                  ));
-                }
-                else {
-                  setState(() {
-                    authenticationFailure = true;
-                  });
-                }
+              if (!context.mounted) {
+                setState(() {
+                  authenticationFailure = true;
+                });
+                return;
               }
+
+              final String language = await networkService.getLanguage();
+
+              if (!context.mounted) {
+                setState(() {
+                  authenticationFailure = true;
+                });
+                return;
+              }
+
+              Navigator.push(context, MaterialPageRoute<void>(
+                builder: (context) => HomePage(language: language)
+              ));
             },
             child: Padding(
               padding: EdgeInsetsGeometry.symmetric(vertical: 5.0),
