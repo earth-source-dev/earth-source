@@ -10,6 +10,9 @@ class LoginPage extends StatefulWidget {
   State<LoginPage> createState() => LoginPageState();
 }
 
+// The below code has a username and password field, which are not a part of
+// the standard login at the moment.
+
 /*class LoginPageState extends State<LoginPage> {
   // Variable storing the inputted username.
   String? _username;

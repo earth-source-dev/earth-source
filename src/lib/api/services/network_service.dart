@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert' as convert;
 
+import 'package:archaeo_sight_2/api/api.dart';
+
 import '../common/common.dart' as common;
 import './api_types.dart' as api_types;
 
@@ -225,7 +227,9 @@ class NetworkService {
 
   Future<void> logout() async
   {
-    await auth0Client.webAuthentication().logout(useHTTPS: true);
+    await auth0Client.webAuthentication(scheme: "archaeosight").logout();
+    ProjectController.reset();
+    AirdroidController.reset();
   }
 
   Future<bool> isAuthenticated() async
@@ -1293,7 +1297,7 @@ class NetworkService {
   /// language has been set.
   Future<String> getLanguage() async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
 
     final response = await client.query(
       "projects:getLanguage",
@@ -1311,7 +1315,7 @@ class NetworkService {
   /// Allows user to set a language.
   Future<void> setLanguage(String language) async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
 
     await client.mutation(
       name: "projects:changeLanguage",
