@@ -10,6 +10,7 @@ import 'package:latlong2/latlong.dart' as latlong;
 import 'package:flutter_map_math/flutter_geo_math.dart' as flutter_geo_math;
 import 'layer_page.dart';
 import 'project_dashboard.dart';
+import '../utilities/text.dart' as text;
 
 /// A stateful widget for the project site map page, which takes the current 
 /// project as a required field.
@@ -18,7 +19,8 @@ class MapPage extends StatefulWidget
   const MapPage({
     super.key, 
     required this.project, 
-    required this.startTabIndex
+    required this.startTabIndex,
+    required this.language
   });
 
   /// The current project being viewed.
@@ -26,6 +28,9 @@ class MapPage extends StatefulWidget
 
   /// The starting index for which tab to display within the map page.
   final int startTabIndex;
+
+  /// User's current language.
+  final String language;
 
   @override
   State<MapPage> createState() => _MapPageState();
@@ -47,19 +52,22 @@ class _MapPageState extends State<MapPage>
             padding: EdgeInsetsGeometry.all(5.0),
             child: FloatingActionButton(
               onPressed: () => Navigator.push(context, MaterialPageRoute<void>(
-                builder: (context) => ProjectDashboard(project: widget.project),
+                builder: (context) => ProjectDashboard(
+                  project: widget.project, 
+                  language: widget.language
+                ),
               )),
               child: const Icon(Icons.arrow_circle_left)
             )
           ),
-          bottom: const TabBar(
+          bottom: TabBar(
             tabs: [
-              Tab(text: "Units"),
-              Tab(text: "Layers"),
+              Tab(text: text.units[widget.language]!),
+              Tab(text: text.layers[widget.language]!),
             ],
           ),
           title: Center(child: Text(
-            'Site Map',
+            text.siteMap[widget.language]!,
             style: TextTheme.of(context).headlineLarge?.copyWith(
               fontWeight: FontWeight.bold
             )
@@ -67,8 +75,8 @@ class _MapPageState extends State<MapPage>
         ),
         body: TabBarView(
           children: [
-            Units(project: widget.project),
-            Layers(project: widget.project),
+            Units(project: widget.project, language: widget.language),
+            Layers(project: widget.project, language: widget.language),
           ],
         ),
       ),
@@ -79,10 +87,12 @@ class _MapPageState extends State<MapPage>
 /// A stateful widget for the units tab within the site map page.
 class Units extends StatefulWidget
 {
-  const Units({super.key, required this.project});
+  const Units({super.key, required this.project, required this.language});
 
   /// The current project being viewed.
   final api.Project project;
+
+  final String language;
 
   @override
   State<Units> createState() => _UnitsState();
@@ -117,12 +127,12 @@ class _UnitsState extends State<Units>
               child: Column(
                 children: [
                   TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: "Enter unit name:",
+                    decoration: InputDecoration(
+                      labelText: text.unitName[widget.language]!,
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter a name for the unit.';
+                        return text.unitNameValid[widget.language]!;
                       }
                       return null;
                     },
@@ -131,15 +141,9 @@ class _UnitsState extends State<Units>
                     },
                   ),
                   TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: "Enter unit description:",
+                    decoration: InputDecoration(
+                      labelText: text.unitDescription[widget.language]!,
                     ),
-                    validator: (String? value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter a description for the unit.';
-                      }
-                      return null;
-                    },
                     onSaved: (value) async {
                       unitDescription = value!;
                     },
@@ -148,11 +152,11 @@ class _UnitsState extends State<Units>
                   // top left corner
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Top-left Easting:'
+                      labelText: text.topLeftEast[widget.language]!
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter the top-left easting';
+                        return text.tLEValid[widget.language]!;
                       }
                       return null;
                     },
@@ -162,11 +166,11 @@ class _UnitsState extends State<Units>
                   ),
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Top-left Northing:'
+                      labelText: text.topLeftNorth[widget.language]!
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter the top-left northing';
+                        return text.tLNValid[widget.language]!;
                       }
                       return null;
                     },
@@ -178,11 +182,11 @@ class _UnitsState extends State<Units>
                   // top right corner
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Top-right Easting:'
+                      labelText: text.topRightEast[widget.language]!
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter the top-right easting';
+                        return text.tREValid[widget.language]!;
                       }
                       return null;
                     },
@@ -192,11 +196,11 @@ class _UnitsState extends State<Units>
                   ),
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Top-right Northing:'
+                      labelText: text.topRightNorth[widget.language]!
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter the top-right northing';
+                        return text.tRNValid[widget.language]!;
                       }
                       return null;
                     },
@@ -208,11 +212,11 @@ class _UnitsState extends State<Units>
                   // bottom left corner
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Bottom-left Easting:'
+                      labelText: text.bottomLeftEast[widget.language]!
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter the bottom-left easting';
+                        return text.bLEValid[widget.language]!;
                       }
                       return null;
                     },
@@ -222,11 +226,11 @@ class _UnitsState extends State<Units>
                   ),
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Bottom-left Northing:'
+                      labelText: text.bottomLeftNorth[widget.language]!
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter the bottom-left northing';
+                        return text.bLNValid[widget.language]!;
                       }
                       return null;
                     },
@@ -238,11 +242,11 @@ class _UnitsState extends State<Units>
                   // bottom
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Bottom-right Easting:'
+                      labelText: text.bottomRightEast[widget.language]!
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter the bottom-right easting';
+                        return text.bREValid[widget.language]!;
                       }
                       return null;
                     },
@@ -252,11 +256,11 @@ class _UnitsState extends State<Units>
                   ),
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Bottom-right Northing:'
+                      labelText: text.bottomRightNorth[widget.language]!
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter the bottom-right northing';
+                        return text.bRNValid[widget.language]!;
                       }
                       return null;
                     },
@@ -267,12 +271,12 @@ class _UnitsState extends State<Units>
 
                   // point interval
                   TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: "Enter unit point interval in cm:",
+                    decoration: InputDecoration(
+                      labelText: text.pointInterval[widget.language]!,
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter a point interval for the unit.';
+                        return text.intervalValid[widget.language]!;
                       }
                       return null;
                     },
@@ -286,7 +290,7 @@ class _UnitsState extends State<Units>
           ),
           actions: [
             ElevatedButton(
-              child: Text("Create Unit"),
+              child: Text(text.createUnit[widget.language]!),
               // Access project controller and add new project before navigating
               // to project dashboard.
               onPressed: () async {
@@ -321,7 +325,7 @@ class _UnitsState extends State<Units>
               },
             ),
             ElevatedButton(
-              child: const Text("Cancel"),
+              child: Text(text.cancel[widget.language]!),
               onPressed: () => Navigator.of(context).pop(),
             ),
           ]
@@ -387,7 +391,7 @@ class _UnitsState extends State<Units>
                   // top left corner
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Top-left Easting:'
+                      labelText: text.topLeftEast[widget.language]!
                     ),
                     initialValue: "${corners[0][0]}",
                     onSaved: (value) {
@@ -400,7 +404,7 @@ class _UnitsState extends State<Units>
                   ),
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Top-left Northing:'
+                      labelText: text.topLeftNorth[widget.language]!
                     ),
                     initialValue: "${corners[0][1]}",
                     onSaved: (value) {
@@ -415,7 +419,7 @@ class _UnitsState extends State<Units>
                   // top right corner
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Top-right Easting:'
+                      labelText: text.topRightEast[widget.language]!
                     ),
                     initialValue: "${corners[1][0]}",
                     onSaved: (value) {
@@ -428,7 +432,7 @@ class _UnitsState extends State<Units>
                   ),
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Top-right Northing:'
+                      labelText: text.topRightNorth[widget.language]!
                     ),
                     initialValue: "${corners[1][1]}",
                     onSaved: (value) {
@@ -443,7 +447,7 @@ class _UnitsState extends State<Units>
                   // bottom left corner
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Bottom-left Easting:'
+                      labelText: text.bottomLeftEast[widget.language]!
                     ),
                     initialValue: "${corners[2][0]}",
                     onSaved: (value) {
@@ -456,7 +460,7 @@ class _UnitsState extends State<Units>
                   ),
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Bottom-left Northing:'
+                      labelText: text.bottomLeftNorth[widget.language]!
                     ),
                     initialValue: "${corners[2][1]}",
                     onSaved: (value) {
@@ -471,7 +475,7 @@ class _UnitsState extends State<Units>
                   // bottom right corner
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Bottom-right Easting:'
+                      labelText: text.bottomRightEast[widget.language]!
                     ),
                     initialValue: "${corners[3][0]}",
                     onSaved: (value) {
@@ -484,7 +488,7 @@ class _UnitsState extends State<Units>
                   ),
                   TextFormField(
                     decoration: InputDecoration(
-                      labelText: 'Bottom-right Northing:'
+                      labelText: text.bottomRightNorth[widget.language]!
                     ),
                     initialValue: "${corners[3][1]}",
                     onSaved: (value) {
@@ -498,8 +502,8 @@ class _UnitsState extends State<Units>
 
                   // point interval
                   TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: "Unit Point Interval (cm):",
+                    decoration: InputDecoration(
+                      labelText: text.pointIntervalCm[widget.language]!,
                     ),
                     initialValue: "${unit.pointInterval}",
                     onSaved: (value) {
@@ -516,7 +520,7 @@ class _UnitsState extends State<Units>
           ),
           actions: [
             ElevatedButton(
-              child: Text("Submit Edits"),
+              child: Text(text.submitEdits[widget.language]!),
               // Access project controller and add new project before navigating
               // to project dashboard.
               onPressed: () async {
@@ -552,7 +556,7 @@ class _UnitsState extends State<Units>
               },
             ),
             ElevatedButton(
-              child: const Text("Cancel"),
+              child: Text(text.cancel[widget.language]!),
               onPressed: () => Navigator.of(context).pop(),
             ),
           ]
@@ -571,11 +575,11 @@ class _UnitsState extends State<Units>
           scrollable: true,
           content: Padding(
             padding: const EdgeInsets.all(8.0),
-            child: Text("Are you sure you want to delete this unit?")
+            child: Text(text.deleteUnitConfirm[widget.language]!)
           ),
           actions: [
             ElevatedButton(
-              child: const Text("Confirm Deletion"),
+              child: Text(text.confirm[widget.language]!),
               onPressed: () async {
                 await widget.project.deleteUnit(unitId);
                 setState(() => widget.project.units);
@@ -583,7 +587,7 @@ class _UnitsState extends State<Units>
               },
             ),
             ElevatedButton(
-              child: const Text("Cancel"),
+              child: Text(text.cancel[widget.language]!),
               onPressed: () => Navigator.of(context).pop(),
             ),
           ]
@@ -607,7 +611,7 @@ class _UnitsState extends State<Units>
             alignment: AlignmentGeometry.topRight,
             children: <Widget>[
               Center(child: Text(
-                "Units", 
+                text.units[widget.language]!, 
                 style: TextTheme.of(context).headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold),
                 ),
@@ -651,11 +655,11 @@ class _UnitsState extends State<Units>
                     scrollDirection: Axis.horizontal,
                     child:
                       DataTable(
-                        columns: const <DataColumn>[
+                        columns: <DataColumn>[
                           DataColumn(
                             label: Expanded(
                               child: Text(
-                                'Name', 
+                                text.name[widget.language]!, 
                                 style: TextStyle(fontStyle: .italic)
                               ),
                             ),
@@ -663,7 +667,7 @@ class _UnitsState extends State<Units>
                           DataColumn(
                             label: Expanded(
                               child: Text(
-                                'Created', 
+                                text.createdAt[widget.language]!, 
                                 style: TextStyle(fontStyle: .italic)
                               ),
                             ),
@@ -671,7 +675,7 @@ class _UnitsState extends State<Units>
                           DataColumn(
                             label: Expanded(
                               child: Text(
-                                'Modified', 
+                                text.lastModified[widget.language]!, 
                                 style: TextStyle(fontStyle: .italic)
                               ),
                             ),
@@ -679,7 +683,7 @@ class _UnitsState extends State<Units>
                           DataColumn(
                             label: Expanded(
                               child: Text(
-                                'Description', 
+                                text.description[widget.language]!, 
                                 style: TextStyle(fontStyle: .italic)
                               ),
                             ),
@@ -687,7 +691,7 @@ class _UnitsState extends State<Units>
                           DataColumn(
                             label: Expanded(
                               child: Text(
-                                'Area (m)', 
+                                text.area[widget.language]!, 
                                 style: TextStyle(fontStyle: .italic)
                               ),
                             ),
@@ -789,10 +793,12 @@ int calculateArea(List<coords.UTMCoordinates> corners)
 /// required field.
 class Layers extends StatefulWidget
 {
-  const Layers({super.key, required this.project});
+  const Layers({super.key, required this.project, required this.language});
 
   /// The current project being viewed.
   final api.Project project;
+
+  final String language;
 
   @override
   State<Layers> createState() => _LayersState();
@@ -843,12 +849,12 @@ class _LayersState extends State<Layers>
               child: Column(
                 children: [
                   TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: "Enter layer name:",
+                    decoration: InputDecoration(
+                      labelText: text.layerName[widget.language]!,
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter a name for the layer.';
+                        return text.layerNameValid[widget.language]!;
                       }
                       return null;
                     },
@@ -857,29 +863,17 @@ class _LayersState extends State<Layers>
                     },
                   ),
                   TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: "Enter layer description:",
+                    decoration: InputDecoration(
+                      labelText: text.layerDescription[widget.language]!,
                     ),
-                    validator: (String? value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter a description for the layer.';
-                      }
-                      return null;
-                    },
                     onSaved: (value) async {
                       layerDescription = value!;
                     },
                   ),
                   TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: "Enter layer image name:",
+                    decoration: InputDecoration(
+                      labelText: text.layerImage[widget.language]!,
                     ),
-                    validator: (String? value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter a name for the layer image.';
-                      }
-                      return null;
-                    },
                     onSaved: (value) async {
                       imageName = value!;
                     },
@@ -888,7 +882,7 @@ class _LayersState extends State<Layers>
                     padding: const EdgeInsets.symmetric(vertical: 16.0),
                     child: ElevatedButton(
                       onPressed: loadImage,
-                      child: Text("Upload layer image:"),
+                      child: Text(text.uploadImage[widget.language]!),
                     )
                   ),
                 ],
@@ -897,7 +891,7 @@ class _LayersState extends State<Layers>
           ),
           actions: [
             ElevatedButton(
-              child: Text("Create Layer"),
+              child: Text(text.createLayer[widget.language]!),
               onPressed: () async {
                 formKey.currentState!.save();
 
@@ -918,7 +912,7 @@ class _LayersState extends State<Layers>
               },
             ),
             ElevatedButton(
-              child: const Text("Cancel"),
+              child: Text(text.cancel[widget.language]!),
               onPressed: () => Navigator.of(context).pop(),
             ),
           ]
@@ -943,12 +937,11 @@ class _LayersState extends State<Layers>
           scrollable: true,
           content: Padding(
             padding: const EdgeInsets.all(8.0),
-            child: Text("Are you sure you want to delete this layer? (Warning: "
-            "The attached image will also be deleted from this app.)")
+            child: Text(text.deleteLayer[widget.language]!)
           ),
           actions: [
             ElevatedButton(
-              child: const Text("Confirm Deletion"),
+              child: Text(text.confirm[widget.language]!),
               onPressed: () async {
                 await widget.project.deleteLayer(layerId);
                 setState(() => widget.project.layers);
@@ -956,7 +949,7 @@ class _LayersState extends State<Layers>
                 if (context.mounted) Navigator.of(context).pop();}
             ),
             ElevatedButton(
-              child: const Text("Cancel"),
+              child: Text(text.cancel[widget.language]!),
               onPressed: () => Navigator.of(context).pop(),
             ),
           ]
@@ -977,7 +970,7 @@ class _LayersState extends State<Layers>
             children: <Widget>[
               Center(
                 child: Text(
-                  "Layers", 
+                  text.layers[widget.language]!, 
                   style: TextTheme.of(context).headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold
                   ),
@@ -1009,7 +1002,7 @@ class _LayersState extends State<Layers>
             child:
             widget.project.layers.isEmpty
             ?
-              Center(child: Text("No layers created yet!"))
+              Center(child: Text(text.noLayers[widget.language]!))
             :
               ListView.builder(
                 shrinkWrap: true,
@@ -1021,7 +1014,8 @@ class _LayersState extends State<Layers>
                       Navigator.push(context, MaterialPageRoute<void>(
                         builder: (context) => LayerPage(
                           project: widget.project, 
-                          layer: widget.project.layers[index]
+                          layer: widget.project.layers[index],
+                          language: widget.language
                         )
                       ));
                     },
@@ -1045,6 +1039,7 @@ class _LayersState extends State<Layers>
                             timeUpdated: 
                               widget.project.layers[index].lastUpdated.
                               toString(),
+                            language: widget.language,
                             thumbnail: Padding(
                               padding: EdgeInsetsGeometry.symmetric(
                                 horizontal: 10.0
@@ -1061,14 +1056,16 @@ class _LayersState extends State<Layers>
                                     print(snapshot.error!.toString());
                                     return Center(
                                       child: Text(
-                                        "Error fetching layer image."
+                                        text.error[widget.language]!
                                       )
                                     );
                                   }
 
                                   if (!snapshot.hasData) {
                                     return Center(
-                                      child: Text("Loading image...")
+                                      child: Text(
+                                        text.loadingImage[widget.language]!
+                                      )
                                     );
                                   }
 
@@ -1121,6 +1118,7 @@ class LayerFields extends StatelessWidget {
     required this.description,
     required this.timeCreated,
     required this.timeUpdated,
+    required this.language
   });
 
   /// Name of the layer.
@@ -1131,6 +1129,8 @@ class LayerFields extends StatelessWidget {
   final String timeCreated;
   /// Time at which the layer was last updated.
   final String timeUpdated;
+
+  final String language;
 
   @override
   Widget build(BuildContext context) {
@@ -1156,13 +1156,13 @@ class LayerFields extends StatelessWidget {
           ),
         ),
         Text(
-          "Created At: $timeCreated",
+          "${text.createdAt[language]!}: $timeCreated",
           maxLines: 1,
           overflow: .ellipsis,
           style: const TextStyle(fontSize: 15.0),
         ),
         Text(
-          "Last Modified: $timeUpdated",
+          "${text.lastModified[language]!}: $timeUpdated",
           maxLines: 1,
           overflow: .ellipsis,
           style: const TextStyle(fontSize: 15.0),
@@ -1185,7 +1185,8 @@ class LayerItem extends StatelessWidget {
     required this.description,
     required this.timeCreated,
     required this.timeUpdated,
-    required this.thumbnail
+    required this.thumbnail,
+    required this.language
   });
 
   /// Widget for the layer image.
@@ -1198,6 +1199,8 @@ class LayerItem extends StatelessWidget {
   final String timeCreated;
   /// Time at which the layer was last updated.
   final String timeUpdated;
+
+  final String language;
 
   @override
   Widget build(BuildContext context) {
@@ -1217,6 +1220,7 @@ class LayerItem extends StatelessWidget {
                   description: description,
                   timeCreated: timeCreated,
                   timeUpdated: timeUpdated,
+                  language: language
                 ),
               ),
             ),

@@ -78,18 +78,20 @@ final zDownloadUrl = _z.string().transform((val) => val);
 
 class ApiUser
 {
-  final String id;
-  final String name;
+  final String  id;
+  final String  name;
+  final String? language;
 
-  ApiUser({ required this.id, required this.name });
+  ApiUser({ required this.id, required this.name, required this.language });
 
   factory ApiUser.fromMap(Map<String, dynamic> map)
-    => ApiUser(id: map['id'], name: map['name']);
+    => ApiUser(id: map['id'], name: map['name'], language: map['language']);
 }
 
 final zApiUser = _z.object({
   'id':   zId,
   'name': _z.string().nonempty(),
+  'language': _z.string().nullable(),
 }).transform(ApiUser.fromMap);
 
 /* ============================ Connection spec ============================ */

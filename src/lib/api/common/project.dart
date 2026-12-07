@@ -7,6 +7,7 @@ import 'network.dart' as network;
 import 'specs.dart' as specs;
 import 'jobs.dart' as jobs;
 import 'package:coordinate_converter/coordinate_converter.dart' as coords;
+import '../../utilities/text.dart' as text;
 
 typedef Coordinate = ({ double easting, double northing });
 
@@ -867,7 +868,8 @@ class Project
     String  name,
     String  description,
     String  layerId,
-    String? modelId
+    String? modelId,
+    String language
   ) async 
   {
     // validate args
@@ -908,8 +910,7 @@ class Project
     }
     on TimeoutException {
       throw TimeoutException(
-        "Prediction timed out - please wait a few moments and then click the "
-        "refresh button to update the page!"
+        text.exception[language]
       );
     }
 

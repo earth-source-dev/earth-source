@@ -5,6 +5,7 @@ import '../../api/api.dart' as api;
 import 'package:coordinate_converter/coordinate_converter.dart' as 
   coord_converter;
 import 'predictions_page.dart';
+import '../../utilities/text.dart' as text;
 
 /// A stateful widget for the prediction view page, which takes the id for the
 /// current project and a prediction job object as required fields.
@@ -12,13 +13,16 @@ class PredictionView extends StatefulWidget {
   const PredictionView({
     super.key, 
     required this.project,
-    required this.predictionJob
+    required this.predictionJob,
+    required this.language
   });
 
   /// The current project being viewed.
   final api.Project project;
   /// The prediction job currently being displayed.
   final api.PredictionJob predictionJob;
+  /// User's current language.
+  final String language;
 
   @override
   State<PredictionView> createState() => _PredictionViewState();
@@ -26,14 +30,6 @@ class PredictionView extends StatefulWidget {
 
 /// The mutable state of the prediction view page.
 class _PredictionViewState extends State<PredictionView> {
-  /// List of job status strings corresponding to the JobStatus enum.
-  static const List<String> jobStatusList = [
-    "Starting", 
-    "Running", 
-    "Complete", 
-    "Failed"
-  ];
-
   /// Variable to store the updated name of the prediction, should the user
   /// change it.
   String changedName = "";
@@ -65,12 +61,12 @@ class _PredictionViewState extends State<PredictionView> {
               child: Column(
                 children: [
                   TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: "Enter new name:",
+                    decoration: InputDecoration(
+                      labelText: text.newName[widget.language]!,
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter a value for the new job name';
+                        return text.newNameValid[widget.language]!;
                       }
                       return null;
                     },
@@ -93,7 +89,7 @@ class _PredictionViewState extends State<PredictionView> {
           ),
           actions: [
             ElevatedButton(
-              child: const Text("Submit"),
+              child: Text(text.submit[widget.language]!),
               onPressed: () {
                 formKey.currentState!.save();
                 setState(() {
@@ -127,12 +123,12 @@ class _PredictionViewState extends State<PredictionView> {
               child: Column(
                 children: [
                   TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: "Enter new description:",
+                    decoration: InputDecoration(
+                      labelText: text.newDescription[widget.language]!,
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter a value for the new description';
+                        return text.newDescriptionValid[widget.language]!;
                       }
                       return null;
                     },
@@ -155,7 +151,7 @@ class _PredictionViewState extends State<PredictionView> {
           ),
           actions: [
             ElevatedButton(
-              child: const Text("Submit"),
+              child: Text(text.submit[widget.language]!),
               onPressed: () {
                 formKey.currentState!.save();
                 setState(() {
@@ -268,17 +264,17 @@ class _PredictionViewState extends State<PredictionView> {
                 children: [
                   TextFormField(
                     initialValue: probabilityThreshold.toString(),
-                    decoration: const InputDecoration(
-                      labelText: 'Probability threshold:',
+                    decoration: InputDecoration(
+                      labelText: text.probabilityThreshold[widget.language]!,
                     ),
                     validator: (String? value) {
                       if (double.tryParse(value!) == null) {
-                        return 'Please enter a number for the threshold value.';
+                        return text.thresholdValid[widget.language]!;
                       }
                       else if (
                         double.parse(value) >= 1 || double.parse(value) < 0
                       ) {
-                        return 'Please enter a value between 0 and 1.';
+                        return text.thresholdRange[widget.language]!;
                       }
                       return null;
                     },
@@ -294,7 +290,7 @@ class _PredictionViewState extends State<PredictionView> {
           ),
           actions: [
             ElevatedButton(
-              child: Text("Set Threshold"),
+              child: Text(text.setThreshold[widget.language]!),
               onPressed: () {
                 final isValid = formKey.currentState!.validate();
                 if (isValid) {
@@ -326,7 +322,10 @@ class _PredictionViewState extends State<PredictionView> {
                 padding: EdgeInsetsGeometry.all(5.0),
                 child: FloatingActionButton(
                   onPressed: () => Navigator.push(context, MaterialPageRoute<void>(
-                    builder: (context) => PredictionsPage(project: widget.project),
+                    builder: (context) => PredictionsPage(
+                      project: widget.project, 
+                      language: widget.language
+                    ),
                   )),
                   child: const Icon(Icons.arrow_circle_left)
                 )
@@ -353,13 +352,13 @@ class _PredictionViewState extends State<PredictionView> {
                       height: 50.0,
                       width: (MediaQuery.of(context).size.width - 80) * 0.33,
                       child: FloatingActionButton(
-                        tooltip: "Change Name",
+                        tooltip: text.changeName[widget.language]!,
                         backgroundColor: Color.fromARGB(255, 84, 122, 149),
                         foregroundColor: Color.fromARGB(255, 44, 57, 71),
                         onPressed: renameJob,
                         child: ButtonContent(
                           icon: Icons.abc, 
-                          text: "Change Name"
+                          text: text.changeName[widget.language]!
                         ),
                       )
                     )
@@ -372,13 +371,13 @@ class _PredictionViewState extends State<PredictionView> {
                       height: 50.0,
                       width: (MediaQuery.of(context).size.width - 80) * 0.33,
                       child: FloatingActionButton(
-                        tooltip: "Change Description",
+                        tooltip: text.changeDescription[widget.language]!,
                         foregroundColor: Color.fromARGB(255, 44, 57, 71),
                         backgroundColor: Color.fromARGB(255, 84, 122, 149),
                         onPressed: changeDescription,
                         child: ButtonContent(
                           icon: Icons.edit, 
-                          text: "Change Description"
+                          text: text.changeDescription[widget.language]!
                         ),
                       )
                     )
@@ -392,13 +391,13 @@ class _PredictionViewState extends State<PredictionView> {
                       height: 50.0,
                       width: (MediaQuery.of(context).size.width - 80) * 0.33,
                       child: FloatingActionButton(
-                        tooltip: "Set Threshold",
+                        tooltip: text.setThreshold[widget.language]!,
                         foregroundColor: Color.fromARGB(255, 44, 57, 71),
                         backgroundColor: Color.fromARGB(255, 84, 122, 149),
                         onPressed: setThreshold,
                         child: ButtonContent(
                           icon: Icons.adjust, 
-                          text: "Set Threshold"
+                          text: text.setThreshold[widget.language]!
                         ),
                       )
                     )
@@ -427,7 +426,7 @@ class _PredictionViewState extends State<PredictionView> {
                   text: TextSpan(
                     children: [
                       TextSpan(
-                        text: "Status: ",
+                        text: "${text.status[widget.language]!}: ",
                         style: TextStyle(
                           fontSize: 15.0, 
                           color: Color.fromARGB(255, 44, 57, 71),
@@ -445,7 +444,7 @@ class _PredictionViewState extends State<PredictionView> {
                       ),
                       TextSpan(
                         text: 
-                        " ${api.statusList[widget.predictionJob.status.index]}",
+                        " ${text.statusList[widget.language]![widget.predictionJob.status.index]}",
                         style: TextStyle(
                           fontSize: 15.0, 
                           color: Color.fromARGB(255, 44, 57, 71)
@@ -470,7 +469,7 @@ class _PredictionViewState extends State<PredictionView> {
                       ),
                       children: <TextSpan>[
                         TextSpan(
-                          text: 'Assigned Data: ',
+                          text: text.assignedData[widget.language]!,
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         TextSpan(text: assignments),
@@ -493,7 +492,7 @@ class _PredictionViewState extends State<PredictionView> {
                       ),
                       children: <TextSpan>[
                         TextSpan(
-                          text: 'Threshold: ',
+                          text: text.threshold[widget.language]!,
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         TextSpan(text: probabilityThreshold.toString()),
@@ -510,7 +509,7 @@ class _PredictionViewState extends State<PredictionView> {
                 ),
                 child: Center(
                   child: Text(
-                    "Heatmap Color Ranges:",
+                    text.heatmapRange[widget.language]!,
                     style: TextStyle(fontSize: 15, fontWeight: .bold),
                   ),
                 ),
@@ -533,7 +532,7 @@ class _PredictionViewState extends State<PredictionView> {
                       ),
                       TextSpan(
                         text: 
-                        " - $probabilityThreshold to "
+                        " - $probabilityThreshold ${text.to[widget.language]!} "
                         "${(probabilityThreshold + thresholdInterval).toStringAsFixed(2)}",
                         style: TextStyle(
                           fontSize: 15.0, 
@@ -562,7 +561,8 @@ class _PredictionViewState extends State<PredictionView> {
                       ),
                       TextSpan(
                         text: 
-                        " - ${(probabilityThreshold + thresholdInterval).toStringAsFixed(2)} to "
+                        " - ${(probabilityThreshold + thresholdInterval).toStringAsFixed(2)}"
+                        " ${text.to[widget.language]!} "
                         "${(probabilityThreshold + thresholdInterval * 2).toStringAsFixed(2)}",
                         style: TextStyle(
                           fontSize: 15.0, 
@@ -591,7 +591,8 @@ class _PredictionViewState extends State<PredictionView> {
                       ),
                       TextSpan(
                         text: 
-                        " - ${(probabilityThreshold + thresholdInterval * 2).toStringAsFixed(2)} to "
+                        " - ${(probabilityThreshold + thresholdInterval * 2).toStringAsFixed(2)}"
+                        " ${text.to[widget.language]!} "
                         "${(probabilityThreshold + thresholdInterval * 3).toStringAsFixed(2)}",
                         style: TextStyle(
                           fontSize: 15.0, 
@@ -620,7 +621,8 @@ class _PredictionViewState extends State<PredictionView> {
                       ),
                       TextSpan(
                         text: 
-                        " - ${(probabilityThreshold + thresholdInterval * 3).toStringAsFixed(2)} to "
+                        " - ${(probabilityThreshold + thresholdInterval * 3).toStringAsFixed(2)}"
+                        " ${text.to[widget.language]!} "
                         "${(probabilityThreshold + thresholdInterval * 4).toStringAsFixed(2)}",
                         style: TextStyle(
                           fontSize: 15.0, 
@@ -650,7 +652,7 @@ class _PredictionViewState extends State<PredictionView> {
                       TextSpan(
                         text: 
                         " - ${(probabilityThreshold + thresholdInterval * 4).toStringAsFixed(2)}"
-                        " to 1.00",
+                        " ${text.to[widget.language]!} 1.00",
                         style: TextStyle(
                           fontSize: 15.0, 
                           color: Color.fromARGB(255, 44, 57, 71)
@@ -662,8 +664,8 @@ class _PredictionViewState extends State<PredictionView> {
               ),
               TabBar(
                 tabs: [
-                  Tab(text: 'Map View'),
-                  Tab(text: 'Text View'),
+                  Tab(text: text.mapView[widget.language]!),
+                  Tab(text: text.textView[widget.language]!),
                 ],
               ),
               SizedBox(
@@ -683,11 +685,13 @@ class _PredictionViewState extends State<PredictionView> {
                           )> snapshot
                         ) 
                         => !snapshot.hasData
-                          ? Center(child: Text("Error: prediction data failed "
-                          "to load."))
+                          ? Center(child: Text(
+                            text.errorPredictions[widget.language]!
+                          ))
                           : snapshot.data!.$1.isEmpty 
-                            ? Center(child: Text("No predictions to display at "
-                            "the moment!"))
+                            ? Center(child: Text(
+                              text.noPredictions[widget.language]!
+                            ))
                             :
                               visualizer.Visualizer(
                                 predictionCoords: snapshot.data!.$1,
@@ -711,14 +715,19 @@ class _PredictionViewState extends State<PredictionView> {
                           )> snapshot
                         ) 
                         => !snapshot.hasData
-                          ? Center(child: Text("Prediction data failed to load."))
+                          ? Center(child: Text(
+                            text.errorPredictions[widget.language]!
+                          ))
                           : snapshot.data!.$1.isEmpty 
-                            ? Center(child: Text("No predictions to display at the moment!"))
+                            ? Center(child: Text(
+                              text.noPredictions[widget.language]!
+                            ))
                             : 
                               visualizer.TextDisplay(
                                 predictionCoords: snapshot.data!.$1, 
                                 predictionValues: snapshot.data!.$2,  
-                                threshold: probabilityThreshold
+                                threshold: probabilityThreshold,
+                                language: widget.language
                               )
                       ),
                     ),

@@ -1,14 +1,22 @@
 import 'package:flutter/material.dart';
 import '../api/api.dart' as api;
 import 'home_page.dart';
+import '../utilities/text.dart' as text;
 
 /// A stateful widget for the project settings page, with a given project id
 /// as a required field.
 class ProjectSettings extends StatefulWidget
 {
-  // Id of the current project.
+  /// Id of the current project.
   final api.Project project;
-  const ProjectSettings({super.key, required this.project});
+  /// User's current language.
+  final String language; 
+
+  const ProjectSettings({
+    super.key, 
+    required this.project, 
+    required this.language
+  });
 
   @override
   State<ProjectSettings> createState() => _ProjectSettingsState();
@@ -28,13 +36,11 @@ class _ProjectSettingsState extends State<ProjectSettings>
           scrollable: true,
           content: Padding(
             padding: const EdgeInsets.all(8.0),
-            child: Text("Are you sure you want to delete this project? All "
-            "associated project data (e.g. layers, units, pXRF sample data, and"
-            " predictions) will also be deleted from the app.")
+            child: Text(text.deleteConfirm[widget.language]!)
           ),
           actions: [
             ElevatedButton(
-              child: const Text("Confirm Deletion"),
+              child: Text(text.confirm[widget.language]!),
               onPressed: () async {
                 final projectController = 
                   await api.ProjectController.getInstance();
@@ -43,14 +49,14 @@ class _ProjectSettingsState extends State<ProjectSettings>
                 if (context.mounted)
                 {
                   Navigator.push(context, MaterialPageRoute<void>(
-                    builder: (context) => HomePage(),
+                    builder: (context) => HomePage(language: widget.language),
                     ),
                   );
                 }
               },
             ),
             ElevatedButton(
-              child: const Text("Cancel"),
+              child: Text(text.cancel[widget.language]!),
               onPressed: () => Navigator.of(context).pop(),
             ),
           ]
@@ -79,12 +85,12 @@ class _ProjectSettingsState extends State<ProjectSettings>
               child: Column(
                 children: [
                   TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: "Enter new description:",
+                    decoration: InputDecoration(
+                      labelText: text.newDescription[widget.language]!,
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter a value for the new description';
+                        return text.newDescriptionValid[widget.language]!;
                       }
                       return null;
                     },
@@ -100,7 +106,7 @@ class _ProjectSettingsState extends State<ProjectSettings>
           ),
           actions: [
             ElevatedButton(
-              child: const Text("Submit"),
+              child: Text(text.submit[widget.language]!),
               onPressed: () async {
                 formKey.currentState!.save();
                 await widget.project.setDescription(projectDescription);
@@ -131,7 +137,7 @@ class _ProjectSettingsState extends State<ProjectSettings>
           padding: EdgeInsetsGeometry.symmetric(vertical: 16.0),
           child: Center(
             child: Text(
-              "Project Settings",
+              text.projectSettings[widget.language]!,
               style: TextTheme.of(context).headlineLarge?.copyWith(
                 fontWeight: FontWeight.bold, 
                 color: Colors.indigo
@@ -143,14 +149,14 @@ class _ProjectSettingsState extends State<ProjectSettings>
           padding: EdgeInsetsGeometry.symmetric(vertical: 16.0),
           child: FloatingActionButton(
             onPressed: changeDescription,
-            child: Text("Change Project Description")
+            child: Text(text.changeProjectDescription[widget.language]!)
           )
         ), 
         Padding(
           padding: EdgeInsetsGeometry.symmetric(vertical: 16.0),
           child: FloatingActionButton(
             onPressed: deleteProject,
-            child: Text("Delete Project")
+            child: Text(text.deleteProject[widget.language]!)
           )
         ), 
       ]

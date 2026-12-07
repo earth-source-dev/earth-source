@@ -1242,4 +1242,37 @@ class NetworkService {
   {
     throw UnimplementedError();
   }
+
+  /// Fetches and returns user-selected language - defaults to English if no
+  /// language has been set.
+  Future<String> getLanguage() async
+  {
+    final client = _getClient();
+
+    final response = await client.query(
+      "projects:getLanguage",
+      {},
+    );
+
+    final dynamic jsonResponse = convert.jsonDecode(response);
+    dzod.Schema schema = _z.string().nullable();
+    final validationResult = schema.validate(jsonResponse);
+    final language = validationResult.data;
+
+    return language ?? "English";
+  }
+
+  /// Allows user to set a language.
+  Future<void> setLanguage(String language) async
+  {
+    final client = _getClient();
+
+    await client.mutation(
+      name: "projects:changeLanguage",
+      args: {
+        'language': language
+      },
+    );
+  }
+
 }

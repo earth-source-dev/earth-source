@@ -5,15 +5,22 @@ import 'predictions/predictions_page.dart';
 import 'data_page.dart';
 import 'map_page.dart';
 import 'projects_page.dart';
+import '../utilities/text.dart' as text;
 
 /// A stateful widget for the project dashboard page, with a given project
 /// as a required field.
 class ProjectDashboard extends StatefulWidget 
 {
-  const ProjectDashboard({super.key, required this.project});
+  const ProjectDashboard({
+    super.key, 
+    required this.project, 
+    required this.language
+  });
 
   /// The current project being viewed.
   final api.Project project;
+  /// User's current language.
+  final String language;
 
   @override
   State<ProjectDashboard> createState() => _ProjectDashboardState();
@@ -42,12 +49,12 @@ class _ProjectDashboardState extends State<ProjectDashboard>
               child: Column(
                 children: [
                   TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: "Enter new project name:",
+                    decoration: InputDecoration(
+                      labelText: text.newProjectName[widget.language]!,
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter a value for the new name';
+                        return text.newNameValid[widget.language]!;
                       }
                       return null;
                     },
@@ -63,7 +70,7 @@ class _ProjectDashboardState extends State<ProjectDashboard>
           ),
           actions: [
             ElevatedButton(
-              child: const Text("Submit"),
+              child: Text(text.submit[widget.language]!),
               onPressed: () async {
                 formKey.currentState!.save();
                 await widget.project.setName(projectName);
@@ -92,7 +99,7 @@ class _ProjectDashboardState extends State<ProjectDashboard>
           child: FloatingActionButton(
             onPressed: () => Navigator.push(context, MaterialPageRoute<void>(
               builder:
-                (context) => UserProjectsPage(),
+                (context) => UserProjectsPage(language: widget.language),
             )),
             child: const Icon(Icons.arrow_circle_left)
           )
@@ -149,11 +156,14 @@ class _ProjectDashboardState extends State<ProjectDashboard>
                 context, MaterialPageRoute<void>(builder: 
                   (context) => MapPage(
                     startTabIndex: 0, 
-                    project: widget.project
+                    project: widget.project, language: widget.language
                   ),
                 )
               ),
-              child: ButtonContent(icon: Icons.map_outlined, text: "Site Map"),
+              child: ButtonContent(
+                icon: Icons.map_outlined, 
+                text: text.siteMap[widget.language]!
+              ),
             )
           )
         ),
@@ -168,12 +178,15 @@ class _ProjectDashboardState extends State<ProjectDashboard>
             child: FloatingActionButton(
               onPressed: () => Navigator.push(
                 context, MaterialPageRoute<void>(builder: 
-                  (context) => DataPage(project: widget.project),
+                  (context) => DataPage(
+                    project: widget.project, 
+                    language: widget.language
+                  ),
                 )
               ),
               child: ButtonContent(
                 icon: Icons.dataset_outlined, 
-                text: "Sample Data"
+                text: text.dataSpecs[widget.language]!
               ),
             )
           )
@@ -189,12 +202,15 @@ class _ProjectDashboardState extends State<ProjectDashboard>
             child: FloatingActionButton(
                 onPressed: () => Navigator.push(
                   context, MaterialPageRoute<void>(builder: 
-                    (context) => PredictionsPage(project: widget.project),
+                    (context) => PredictionsPage(
+                      project: widget.project, 
+                      language: widget.language
+                    ),
                   )
                 ),
               child: ButtonContent(
                 icon: Icons.batch_prediction, 
-                text: "Predictions"
+                text: text.predictions[widget.language]!
               ),
             )
           )
@@ -211,12 +227,15 @@ class _ProjectDashboardState extends State<ProjectDashboard>
                 onPressed: () => Navigator.push(
                   context, 
                   MaterialPageRoute<void>(builder: 
-                    (context) => ProjectSettings(project: widget.project),
+                    (context) => ProjectSettings(
+                      project: widget.project, 
+                      language: widget.language
+                    ),
                   )
                 ),
               child: ButtonContent(
                 icon: Icons.settings_rounded, 
-                text: "Project Settings"
+                text: text.projectSettings[widget.language]!
               ),
             )
           )

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' as intl;
 import '../api/api.dart' as api;
+import '../utilities/text.dart' as text;
 
 /* ============================== Utility ============================== */
 
@@ -72,8 +73,16 @@ Future<void> pingConnections() async {
 /// Page for managing AirDroid connections.
 class ConnectionsPage extends StatefulWidget
 {
+  /// The current project being viewed.
   final api.Project project;
-  const ConnectionsPage({ required this.project, super.key });
+  /// User's current language.
+  final String language;
+  
+  const ConnectionsPage({ 
+    required this.project, 
+    required this.language, 
+    super.key 
+  });
 
   @override
   State<ConnectionsPage> createState()
@@ -99,7 +108,7 @@ class _ConnectionsPageState extends State<ConnectionsPage>
             Padding(padding: .only(bottom: 50), child:
             FloatingActionButton(
               onPressed: pingConnections,
-              tooltip: 'Refresh connections',
+              tooltip: text.refreshConnections[widget.language]!,
               child: const Icon(Icons.refresh),
             ),),
             Padding(padding: .only(bottom: 50), child:
@@ -107,7 +116,8 @@ class _ConnectionsPageState extends State<ConnectionsPage>
               onPressed: () async
               {
                 final String? createdSpecId = await _showConnectionModal(
-                  context
+                  context,
+                  widget.language
                 );
                 if (createdSpecId == null) return;
 
@@ -123,7 +133,7 @@ class _ConnectionsPageState extends State<ConnectionsPage>
 
                 setState(() {});
               },
-              tooltip: 'Add connection',
+              tooltip: text.addConnection[widget.language]!,
               child: const Icon(Icons.add),
             ),),
           ],
@@ -141,7 +151,7 @@ class _ConnectionsPageState extends State<ConnectionsPage>
               padding: .symmetric(vertical: 16.0),
               child: Center(
                 child: Text(
-                  "AirDroid Connections",
+                  text.airdroidConnections[widget.language]!,
                   style: TextTheme.of(context).headlineLarge?.copyWith(
                     fontWeight: .bold, 
                   )
@@ -155,12 +165,12 @@ class _ConnectionsPageState extends State<ConnectionsPage>
                   print(snapshot.error.toString());
 
                   return Center(child: Text(
-                    "Error occurred fetching your connections."
+                    text.errorConnections[widget.language]!
                   ));
                 }
 
                 if (!snapshot.hasData || snapshot.data == null) {
-                  return Center(child: Text("Loading..."));
+                  return Center(child: Text(text.loading[widget.language]!));
                 }
 
                 return Padding(
@@ -212,12 +222,13 @@ class _ConnectionsPageState extends State<ConnectionsPage>
                                 ?
                                   IconButton(
                                     icon: Icon(Icons.folder_open),
-                                    tooltip: "Open Filesystem",
+                                    tooltip: text.openFiles[widget.language]!,
                                     onPressed: () async {
                                       await _showFileDownloadModal(
                                         context,
                                         widget.project,
                                         spec,
+                                        widget.language
                                       );
                                     },
                                   )
@@ -225,7 +236,7 @@ class _ConnectionsPageState extends State<ConnectionsPage>
                                   Center(),
                                 IconButton(
                                   icon: Icon(Icons.repeat_rounded),
-                                  tooltip: "Retry Connection",
+                                  tooltip: text.retryConnection[widget.language]!,
                                   onPressed: () async {
                                     final airdroidController = 
                                       await 
@@ -269,7 +280,8 @@ class _ConnectionsPageState extends State<ConnectionsPage>
 /// Returns the [_ConnectionSpec] created by the user, or null if they
 /// cancelled its creation.
 Future<String?> _showConnectionModal(
-  BuildContext context
+  BuildContext context,
+  String language
 ) async
 {
   String ipAddress = "";
@@ -297,19 +309,19 @@ Future<String?> _showConnectionModal(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    "Add connection",
+                  Text(
+                    text.addConnection[language]!,
                     style: TextStyle(fontSize: 25.0),
                   ),
 
                   TextFormField(
                     readOnly: isConnecting? true : false,
-                    decoration: const InputDecoration(
-                      hintText: 'IP address'
+                    decoration: InputDecoration(
+                      hintText: text.ipAddress[language]!
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter the IP address';
+                        return text.ipValid[language]!;
                       }
                       return null;
                     },
@@ -321,12 +333,12 @@ Future<String?> _showConnectionModal(
                   // TODO: make this field number-only
                   TextFormField(
                     readOnly: isConnecting? true : false,
-                    decoration: const InputDecoration(
-                      hintText: 'Port number'
+                    decoration: InputDecoration(
+                      hintText: text.portNumber[language]!
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter the port number';
+                        return text.portValid[language]!;
                       }
                       return null;
                     },
@@ -342,7 +354,7 @@ Future<String?> _showConnectionModal(
                       children: [
                         ElevatedButton(
                           onPressed: () => Navigator.pop(context),
-                          child: const Text('Cancel'),
+                          child: Text(text.cancel[language]!),
                         ),
 
                         // TODO: add another button that cancels the connection
@@ -386,8 +398,8 @@ Future<String?> _showConnectionModal(
                             },
                           child: Text(
                             isConnecting
-                              ? 'Connecting... (Check your device)'
-                              : 'Connect',
+                              ? text.connecting[language]!
+                              : text.connect[language]!,
                           ),
                         ),
                       ],
@@ -416,6 +428,7 @@ Future<void> _showFileDownloadModal(
   BuildContext pageContext,
   api.Project           project,
   api.ConnectionSpec    connectionSpec,
+  String                language
 ) async
 {
   String currFilePath = "/sdcard";
@@ -458,7 +471,7 @@ Future<void> _showFileDownloadModal(
               Text(currFilePath),
               selectedFile
               ? Center(
-                  child: Text("Fetching $currFilePath...")
+                  child: Text("${text.fetching[language]!} $currFilePath...")
                 )
               : FutureBuilder(
                   future: _getDirectoryItems(connectionSpec.id, currFilePath),
@@ -466,13 +479,13 @@ Future<void> _showFileDownloadModal(
                     if (snapshot.hasError) {
                       print(snapshot.error.toString());
                       return Center(child: Text(
-                        "Failed to fetch items."
+                        text.failed[language]!
                       ));
                     }
 
                     if (!snapshot.hasData || snapshot.data == null) {
                       return Center(child: Text(
-                        "Getting items..."
+                        text.gettingItems[language]!
                       ));
                     }
 
