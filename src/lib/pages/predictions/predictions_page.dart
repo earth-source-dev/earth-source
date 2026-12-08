@@ -160,6 +160,7 @@ class _PredictionsPageState extends State<PredictionsPage>
 
     else {
       final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+      final dropdownStateLayer = GlobalKey<FormFieldState>();
 
       // Set starting layer ID to first layer found with assigned data.
       layerId = layersWithData[0].id;
@@ -203,8 +204,9 @@ class _PredictionsPageState extends State<PredictionsPage>
                     padding: EdgeInsets.only(top: 16.0),
                     child: Text(text.selectLayer[widget.language]!)
                   ),
-                  DropdownButton(
-                    value: layerId,
+                  DropdownButtonFormField(
+                    key: dropdownStateLayer,
+                    initialValue: layerId,
                     icon: const Icon(Icons.keyboard_arrow_down),
                     items: layersWithData
                       .map<DropdownMenuItem<String>>((layer) {
