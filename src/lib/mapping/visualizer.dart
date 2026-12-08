@@ -169,9 +169,9 @@ class Visualizer extends StatelessWidget
             options: map.MapOptions(
               initialCenter: latlong.LatLng(
                 (decimalCorners[0].latitude + 
-                decimalCorners[1].latitude) / 2, 
+                decimalCorners[2].latitude) / 2, 
                 (decimalCorners[0].longitude + 
-                decimalCorners[2].longitude) / 2
+                decimalCorners[1].longitude) / 2
               ),
               initialZoom: 22.0,
             ),
