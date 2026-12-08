@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert' as convert;
 
+import 'package:archaeo_sight_2/api/api.dart';
+
 import '../common/common.dart' as common;
 import './api_types.dart' as api_types;
 
@@ -9,13 +11,15 @@ import 'package:dzod/dzod.dart' as dzod;
 import 'package:convex_flutter/convex_flutter.dart' as convex;
 import 'package:http/http.dart' as http;
 
+import 'package:auth0_flutter/auth0_flutter.dart' as auth0;
+
 // TODO: add extra utility functions for converting between API types and 
 // frontend types (i.e. ApiLayer => Layer).
 
 /// Object given by [dzod] to access types.
 final _z = dzod.z;
 
-T parseNetworkResponse<T>(String response, dzod.Schema<T> schema)
+T _parseNetworkResponse<T>(String response, dzod.Schema<T> schema)
 {
   final dynamic jsonResponse = convert.jsonDecode(response);
   final validationResult = schema.validate(jsonResponse);
@@ -23,7 +27,7 @@ T parseNetworkResponse<T>(String response, dzod.Schema<T> schema)
   
   if (validationResult.isFailure || data == null) {
     throw common.ApiNetworkException(
-      "Failed to parse network response. Error message:\n"
+      "Failed to _parse network response. Error message:\n"
         "${validationResult.errors!.formattedErrors}",
       null,
     );
@@ -148,8 +152,11 @@ common.Project convertApiProject(api_types.ApiProject apiProject)
     )).toList(),
   );
 }
-const _cloudUrl = "https://original-ptarmigan-119.convex.cloud";
-const _httpActionsUrl = "https://original-ptarmigan-119.convex.site";
+
+const _cloudUrl = "https://aromatic-chicken-913.convex.cloud";
+const _httpActionsUrl = "https://aromatic-chicken-913.convex.site";
+const _authServiceUrl = "dev-74866m3gl2zy70ly.us.auth0.com";
+const _authServiceClientId = "4XpK6fGfHanXSLLprbs2Iw02VeCkQ43O";
 
 class NetworkService {
   static NetworkService? instance;
@@ -158,16 +165,19 @@ class NetworkService {
   /// new service.
   NetworkService._();
 
+  /// The auth service client for Auth0
+  final auth0Client = auth0.Auth0(_authServiceUrl, _authServiceClientId);
+
+  late final String jwtToken;
+
   /// Helper function that returns the client used for all network requests.
-  convex.ConvexClient _getClient()
+  convex.ConvexClient _getConvexClient()
     => convex.ConvexClient.instance;
   
   /// Gets the [NetworkService] instance. When called for the first time,
   /// initializes the backend client.
   static Future<NetworkService> getInstance() async {
     if (instance != null) return instance!;
-
-    instance = NetworkService._();
 
     await convex.ConvexClient.initialize(
       convex.ConvexConfig(
@@ -177,24 +187,70 @@ class NetworkService {
       ),
     );
 
+    instance = NetworkService._();
+
     return instance!;
   }
 
-  Future<bool> login(String username, String password)
-    => throw UnimplementedError();
+  Future<bool> login() async
+  {
+    try {
+      final credentials = await auth0Client
+        .windowsWebAuthentication()
+        .login(
+          parameters: {
+            'connection': 'github',
+            'audience': 'https://com.example.archaeoSight2',
+          },
+          appCustomURL: 'auth0flutter://callback',
+        );
+      
+      print("HASDFJALSKJDFAJSDEFLAJSDKFJA Sdf????????????????????????????????");
 
-  Future<void> logout()
+      final convexClient = convex.ConvexClient.instance;
+
+      jwtToken = credentials.accessToken;
+      await convexClient.setAuth(token: credentials.accessToken);
+
+      final userExists = _parseNetworkResponse(
+        await convexClient.query("auth:userExists", {}),
+        _z.boolean()
+      );
+
+      if (!userExists) {
+        await convexClient.mutation(
+          name: "auth:storeUser",
+          args: {},
+        );
+      }
+
+      return true;
+    } catch (e) {
+      print("Failed to login with error: ${e.toString()}");
+      return false;
+    }
+  }
+
+  Future<void> logout() async
+  {
+    await auth0Client.windowsWebAuthentication().logout(appCustomURL: 'auth0flutter://callback');
+    ProjectController.reset();
+    AirdroidController.reset();
+  }
+
+  Future<bool> isAuthenticated() async
     => throw UnimplementedError();
+    // => _logtoClient.isAuthenticated;
 
   Future<List<common.ConnectionSpec>> getUserConnectionEntries() async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
     final response = await client.query(
       "connections:getUserConnectionSpecs",
       {},
     );
     
-    final apiConnectionSpecs = parseNetworkResponse(
+    final apiConnectionSpecs = _parseNetworkResponse(
       response,
       _z.array(api_types.zApiConnectionSpec),
     );
@@ -221,13 +277,13 @@ class NetworkService {
   {
     // TODO: validate IP adderess and port params?
 
-    final client = _getClient();
+    final client = _getConvexClient();
     final createResponse = await client.mutation(
       name: "connections:createConnectionSpec",
       args: { 'ipAddress': ipAddress, 'port': port },
     );
     
-    final createdSpec = parseNetworkResponse(
+    final createdSpec = _parseNetworkResponse(
       createResponse,
       api_types.zApiConnectionSpec,
     );
@@ -243,7 +299,7 @@ class NetworkService {
 
   Future<void> deleteConnectionSpec(String id) async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
     await client.mutation(
       name: "connections:deleteConnectionSpec",
       args: { 'id': id },
@@ -252,13 +308,13 @@ class NetworkService {
 
   Future<List<common.ProjectSpec>> getUserProjectSpecs() async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
     final response = await client.query(
       "projects:getUserProjectSpecs",
       {},
     );
 
-    final apiProjectSpecs = parseNetworkResponse(
+    final apiProjectSpecs = _parseNetworkResponse(
       response,
       _z.array(api_types.zApiProjectSpec)
     );
@@ -293,13 +349,13 @@ class NetworkService {
 
   Future<common.Project> getProjectById(String id) async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
     final response = await client.query(
       "projects:getProjectById",
       { 'id': id },
     );
     
-    final apiProject = parseNetworkResponse(
+    final apiProject = _parseNetworkResponse(
       response,
       api_types.zApiProject,
     );
@@ -315,7 +371,7 @@ class NetworkService {
     List<common.Coordinate> corners,
   ) async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
     final response = await client.mutation(
       name: "projects:createProject",
       args: {
@@ -327,13 +383,13 @@ class NetworkService {
       },
     );
     
-    final apiProject = parseNetworkResponse(response, api_types.zApiProject);
+    final apiProject = _parseNetworkResponse(response, api_types.zApiProject);
     return convertApiProject(apiProject);
   }
 
   Future<void> deleteProject(String id) async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
     await client.mutation(
       name: "projects:deleteProject",
       args: { 'id': id },
@@ -359,7 +415,7 @@ class NetworkService {
       "No updates specified."
     );
 
-    final client = _getClient();
+    final client = _getConvexClient();
     final response = await client.mutation(
       name: "projects:setProjectMetadata",
       args: removeNullEntries({
@@ -371,7 +427,7 @@ class NetworkService {
       }),
     );
 
-    final timestamp = parseNetworkResponse(response, api_types.zTimestamp);
+    final timestamp = _parseNetworkResponse(response, api_types.zTimestamp);
 
     return DateTime.fromMillisecondsSinceEpoch(timestamp);
   }
@@ -439,7 +495,7 @@ class NetworkService {
 
     // send request
     // TODO: remove empty arrays/maps from arguments
-    final client = _getClient();
+    final client = _getConvexClient();
     final response = await client.action(
       name: "projects:configureProjectSite",
       args: removeNullEntries({
@@ -483,7 +539,7 @@ class NetworkService {
       },
     ));
 
-    // parse response
+    // _parse response
     final zExpectedConfigurationResult = _z
       .object({
         'createdUnits':  _z.array(api_types.zApiUnit),
@@ -496,7 +552,7 @@ class NetworkService {
         timestamp: DateTime.fromMillisecondsSinceEpoch(map['timestamp']),
       ));
 
-    final configResult = parseNetworkResponse(
+    final configResult = _parseNetworkResponse(
       response,
       zExpectedConfigurationResult
     );
@@ -532,13 +588,13 @@ class NetworkService {
 
   Future<String> fetchPxrfData(String projectId, String specId) async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
     final urlResponse = await client.query(
       "projects:getProjectPxrfDataUrl",
       { 'projectId': projectId, 'specId': specId }
     );
 
-    final downloadUrl = parseNetworkResponse<String>(
+    final downloadUrl = _parseNetworkResponse<String>(
       urlResponse,
       api_types.zDownloadUrl
     );
@@ -572,6 +628,7 @@ class NetworkService {
 
     var request = http.MultipartRequest('POST', uri);
 
+    request.headers['Authorization'] = 'Bearer $jwtToken';
     request.fields['projectId'] = projectId;
     request.fields['layerId'] = layerId;
     request.files.add(
@@ -604,7 +661,7 @@ class NetworkService {
       );
     }
 
-    final apiImage = parseNetworkResponse(
+    final apiImage = _parseNetworkResponse(
       response.body,
       api_types.zApiImage,
     );
@@ -621,13 +678,13 @@ class NetworkService {
     String layerId,
   ) async
   {
-   final client = _getClient();
+   final client = _getConvexClient();
     final urlResponse = await client.query(
       "projects:getProjectLayerImageDownloadUrl",
       { 'projectId': projectId, 'layerId': layerId }
     );
 
-    final downloadUrl = parseNetworkResponse(
+    final downloadUrl = _parseNetworkResponse(
       urlResponse,
       api_types.zDownloadUrl,
     );
@@ -654,14 +711,14 @@ class NetworkService {
     String layerId,
   ) async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
 
     final response = await client.mutation(
       name: "projects:deleteProjectLayerImage",
       args: { "projectId": projectId, "layerId": layerId },
     );
 
-    final timestamp = parseNetworkResponse(
+    final timestamp = _parseNetworkResponse(
       response,
       api_types.zTimestamp,
     );
@@ -682,6 +739,7 @@ class NetworkService {
 
     var request = http.MultipartRequest('POST', uri);
 
+    request.headers['Authorization'] = 'Bearer $jwtToken';
     request.fields['projectId'] = projectId;
     request.fields['description'] = description;
     request.fields['numPoints'] = numPoints.toString();
@@ -715,7 +773,7 @@ class NetworkService {
       );
     }
 
-    final apiPxrfDataSpec = parseNetworkResponse(
+    final apiPxrfDataSpec = _parseNetworkResponse(
       response.body,
       api_types.zApiPxrfDataSpec
     );
@@ -737,14 +795,14 @@ class NetworkService {
 
   Future<DateTime> deletePxrfData(String projectId, String specId) async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
 
     final response = await client.mutation(
       name: "projects:deleteProjectPxrfData",
       args: { "projectId": projectId, "specId": specId },
     );
 
-    final timestamp = parseNetworkResponse(
+    final timestamp = _parseNetworkResponse(
       response,
       api_types.zTimestamp,
     );
@@ -759,7 +817,7 @@ class NetworkService {
     String specId
   ) async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
 
     final response = await client.mutation(
       name: "projects:assignProjectPxrfData",
@@ -771,7 +829,7 @@ class NetworkService {
       },
     );
 
-    final timestamp = parseNetworkResponse(
+    final timestamp = _parseNetworkResponse(
       response,
       api_types.zTimestamp,
     );
@@ -788,7 +846,7 @@ class NetworkService {
     String specId
   ) async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
 
     final response = await client.mutation(
       name: "projects:unassignProjectPxrfData",
@@ -800,7 +858,7 @@ class NetworkService {
       },
     );
 
-    final timestamp = parseNetworkResponse(
+    final timestamp = _parseNetworkResponse(
       response,
       api_types.zTimestamp,
     );
@@ -819,7 +877,7 @@ class NetworkService {
   {
     assert(fileName != null || description != null, "No updates specified.");
 
-    final client = _getClient();
+    final client = _getConvexClient();
 
     final response = await client.mutation(
       name: "projects:setProjectPxrfDataMetadata",
@@ -831,7 +889,7 @@ class NetworkService {
       },
     );
 
-    final timestamp = parseNetworkResponse(
+    final timestamp = _parseNetworkResponse(
       response,
       api_types.zTimestamp,
     );
@@ -841,13 +899,13 @@ class NetworkService {
 
   Future<String> fetchTrainingData(String projectId, String specId) async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
     final urlResponse = await client.query(
       "projects:getProjectTrainingDataUrl",
       { 'projectId': projectId, 'specId': specId }
     );
 
-    final downloadUrl = parseNetworkResponse(
+    final downloadUrl = _parseNetworkResponse(
       urlResponse,
       api_types.zDownloadUrl,
     );
@@ -881,6 +939,7 @@ class NetworkService {
 
     var request = http.MultipartRequest('POST', uri);
 
+    request.headers['Authorization'] = 'Bearer $jwtToken';
     request.fields['projectId'] = projectId;
     request.fields['description'] = description;
     request.files.add(
@@ -913,7 +972,7 @@ class NetworkService {
       );
     }
 
-    final apiTrainingDataSpec = parseNetworkResponse(
+    final apiTrainingDataSpec = _parseNetworkResponse(
       response.body,
       api_types.zApiTrainingDataSpec
     );
@@ -935,14 +994,14 @@ class NetworkService {
 
   Future<DateTime> deleteTrainingData(String projectId, String specId) async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
 
     final response = await client.mutation(
       name: "projects:deleteProjectTrainingData",
       args: { "projectId": projectId, "specId": specId },
     );
 
-    final timestamp = parseNetworkResponse(response, api_types.zTimestamp);
+    final timestamp = _parseNetworkResponse(response, api_types.zTimestamp);
     return DateTime.fromMillisecondsSinceEpoch(timestamp);
   }
 
@@ -957,7 +1016,7 @@ class NetworkService {
   {
     assert(fileName != null || description != null, "No updates specified.");
 
-    final client = _getClient();
+    final client = _getConvexClient();
 
     final response = await client.mutation(
       name: "projects:setProjectTrainingDataMetadata",
@@ -969,7 +1028,7 @@ class NetworkService {
       },
     );
 
-    final timestamp = parseNetworkResponse(
+    final timestamp = _parseNetworkResponse(
       response,
       api_types.zTimestamp,
     );
@@ -985,7 +1044,7 @@ class NetworkService {
     String? modelId,
   ) async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
 
     final response = await client.action(
       name: "projects:runPredictionJob",
@@ -998,7 +1057,7 @@ class NetworkService {
       }
     ).timeout(const Duration(seconds: 120), onTimeout:() => "");
 
-    final createdJob = parseNetworkResponse(
+    final createdJob = _parseNetworkResponse(
       response,
       api_types.zApiPredictionJob
     );
@@ -1031,7 +1090,7 @@ class NetworkService {
   {
     assert(name != null || description != null, "No updates specified.");
 
-    final client = _getClient();
+    final client = _getConvexClient();
 
     final response = await client.mutation(
       name: "projects:setPredictionJobMetadata",
@@ -1043,13 +1102,13 @@ class NetworkService {
       },
     ));
 
-    final timestamp = parseNetworkResponse(response, api_types.zTimestamp);
+    final timestamp = _parseNetworkResponse(response, api_types.zTimestamp);
     return DateTime.fromMillisecondsSinceEpoch(timestamp);
   }
 
   Future<DateTime> deletePredictionJob(String projectId, String jobId) async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
 
     final response = await client.mutation(
       name: "projects:deletePredictionJob",
@@ -1059,7 +1118,7 @@ class NetworkService {
       },
     );
 
-    final timestamp = parseNetworkResponse(response, api_types.zTimestamp);
+    final timestamp = _parseNetworkResponse(response, api_types.zTimestamp);
     return DateTime.fromMillisecondsSinceEpoch(timestamp);
   }
 
@@ -1069,7 +1128,7 @@ class NetworkService {
     Function(common.JobStatus) callback
   ) async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
     final handler = await client.subscribe(
       name: "projects:getPredictionJobStatus",
       args: {
@@ -1077,7 +1136,7 @@ class NetworkService {
         'jobId':     jobId,
       },
       onUpdate: (response) {
-        final status = parseNetworkResponse(response, api_types.zJobStatus);
+        final status = _parseNetworkResponse(response, api_types.zJobStatus);
         callback(status);
       },
       onError: (message, value) {
@@ -1094,13 +1153,13 @@ class NetworkService {
 
   Future<String> fetchPredictionJobResults(String projectId, String jobId) async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
     final urlResponse = await client.query(
       "projects:getPredictionJobResultsDownloadUrl",
       { 'projectId': projectId, 'jobId': jobId }
     );
 
-    final downloadUrl = parseNetworkResponse(
+    final downloadUrl = _parseNetworkResponse(
       urlResponse,
       api_types.zDownloadUrl
     );
@@ -1132,7 +1191,7 @@ class NetworkService {
     String trainingDataSpecId,
   ) async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
 
     final response = await client.action(
       name: "projects:runTrainingJob",
@@ -1144,7 +1203,7 @@ class NetworkService {
       }
     );
 
-    final createdJob = parseNetworkResponse(
+    final createdJob = _parseNetworkResponse(
       response,
       api_types.zApiTrainingJob
     );
@@ -1175,7 +1234,7 @@ class NetworkService {
   {
     assert(name != null || description != null, "No updates specified.");
 
-    final client = _getClient();
+    final client = _getConvexClient();
 
     final response = await client.mutation(
       name: "projects:setTrainingJobMetadata",
@@ -1187,13 +1246,13 @@ class NetworkService {
       },
     ));
 
-    final timestamp = parseNetworkResponse(response, api_types.zTimestamp);
+    final timestamp = _parseNetworkResponse(response, api_types.zTimestamp);
     return DateTime.fromMillisecondsSinceEpoch(timestamp);
   }
 
   Future<DateTime> deleteTrainingJob(String projectId, String jobId) async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
 
     final response = await client.mutation(
       name: "projects:deleteTrainingJob",
@@ -1203,7 +1262,7 @@ class NetworkService {
       },
     );
 
-    final timestamp = parseNetworkResponse(response, api_types.zTimestamp);
+    final timestamp = _parseNetworkResponse(response, api_types.zTimestamp);
     return DateTime.fromMillisecondsSinceEpoch(timestamp);
   }
 
@@ -1213,7 +1272,7 @@ class NetworkService {
     Function(common.JobStatus) callback
   ) async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
     final handler = await client.subscribe(
       name: "projects:getTrainingJobStatus",
       args: {
@@ -1221,7 +1280,7 @@ class NetworkService {
         'jobId':     jobId,
       },
       onUpdate: (response) {
-        final status = parseNetworkResponse(response, api_types.zJobStatus);
+        final status = _parseNetworkResponse(response, api_types.zJobStatus);
         callback(status);
       },
       onError: (message, value) {
@@ -1247,7 +1306,7 @@ class NetworkService {
   /// language has been set.
   Future<String> getLanguage() async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
 
     final response = await client.query(
       "projects:getLanguage",
@@ -1265,7 +1324,7 @@ class NetworkService {
   /// Allows user to set a language.
   Future<void> setLanguage(String language) async
   {
-    final client = _getClient();
+    final client = _getConvexClient();
 
     await client.mutation(
       name: "projects:changeLanguage",

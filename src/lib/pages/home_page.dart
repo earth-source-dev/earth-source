@@ -5,6 +5,7 @@ import '../utilities/text.dart' as text;
 import './help_page.dart';
 import './languages_page.dart';
 import './projects_page.dart';
+import './settings_page.dart';
 
 /// A page containing the navigation bar for the app from which all other pages
 /// can be accessed.
@@ -28,7 +29,7 @@ class _HomePageState extends State<HomePage> {
   /// Stores the value for the updated language.
   String updatedLanguage = "";
   /// Index that the navigation controller begins at.
-  int currentIndex = 1;
+  int currentIndex = 2;
 
   /// Function to call back to when the user changes their language on the
   /// Languages page.
@@ -37,7 +38,7 @@ class _HomePageState extends State<HomePage> {
     setState(() {
       isLanguageChanged = true;
       updatedLanguage = newLanguage;
-      currentIndex = 0;
+      currentIndex = 1;
     });
   }
 
@@ -49,6 +50,12 @@ class _HomePageState extends State<HomePage> {
       tabBar: cupertino.CupertinoTabBar(
         //backgroundColor: Color.fromARGB(255, 44, 57, 71),
         items:  <BottomNavigationBarItem>[
+          BottomNavigationBarItem(
+            icon: Icon(Icons.settings_outlined),
+            label: isLanguageChanged
+              ? text.settings[updatedLanguage]
+              : text.settings[widget.language],
+          ),
           BottomNavigationBarItem(
             icon: Icon(Icons.language_outlined),
             label: isLanguageChanged 
@@ -74,12 +81,18 @@ class _HomePageState extends State<HomePage> {
         switch (index) {
           case 0:
             return cupertino.CupertinoTabView(builder: (context) {
+              return cupertino.CupertinoPageScaffold(child: SettingsPage(
+                language: isLanguageChanged ? updatedLanguage : widget.language, 
+              ));
+            });
+          case 1:
+            return cupertino.CupertinoTabView(builder: (context) {
               return cupertino.CupertinoPageScaffold(child: LanguagesPage(
                 language: isLanguageChanged ? updatedLanguage : widget.language, 
                 callback: changeLanguage
               ));
             });
-          case 1:
+          case 2:
             return cupertino.CupertinoTabView(builder: (context) {
               return cupertino.CupertinoPageScaffold(
                 child: UserProjectsPage(
@@ -89,7 +102,7 @@ class _HomePageState extends State<HomePage> {
                 )
               );
             });
-          case 2:
+          case 3:
             return cupertino.CupertinoTabView(builder: (context) {
               return cupertino.CupertinoPageScaffold(child: HelpPage(
                 language: isLanguageChanged ? updatedLanguage : widget.language

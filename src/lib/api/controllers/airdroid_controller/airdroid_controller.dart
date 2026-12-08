@@ -64,6 +64,10 @@ class AirdroidController
     return _instance!;
   }
 
+  static void reset()
+  {
+    _instance = null;
+  }
 
   /// Sets a callback to be run every time the connection with the given
   /// [ipAddress] and [port] undergoes a status change.

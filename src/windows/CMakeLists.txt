@@ -1,6 +1,21 @@
 # Project-level configuration.
 cmake_minimum_required(VERSION 3.14)
+
+# vcpkg integration for Auth0 native dependencies
+if(DEFINED ENV{VCPKG_ROOT})
+    set(CMAKE_TOOLCHAIN_FILE
+        "$ENV{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
+        CACHE FILEPATH "Vcpkg toolchain file"
+    )
+endif()
+
 project(archaeo_sight_2 LANGUAGES CXX)
+
+# Explicitly locate vcpkg-installed httplib
+set(httplib_DIR
+    "C:/vcpkg/installed/x64-windows/share/httplib"
+    CACHE PATH "httplib package directory"
+)
 
 # The name of the executable created for the application. Change this to change
 # the on-disk name of your application.
@@ -56,6 +71,26 @@ add_subdirectory("runner")
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
 include(flutter/generated_plugins.cmake)
+
+# Make Auth0's startup URL synchronization header available to the runner.
+set(AUTH0_FLUTTER_WINDOWS_DIR
+    "${FLUTTER_MANAGED_DIR}/ephemeral/.plugin_symlinks/auth0_flutter/windows"
+)
+
+if(EXISTS "${AUTH0_FLUTTER_WINDOWS_DIR}/plugin_startup_url_lock.h")
+    target_include_directories(${BINARY_NAME} PRIVATE
+        "${AUTH0_FLUTTER_WINDOWS_DIR}"
+    )
+else()
+    message(FATAL_ERROR
+        "Auth0 plugin header not found: ${AUTH0_FLUTTER_WINDOWS_DIR}"
+    )
+endif()
+
+# Suppress MSVC C4702 in the Auth0 cpp-httplib dependency.
+if(TARGET auth0_flutter_plugin)
+    target_compile_options(auth0_flutter_plugin PRIVATE /wd4702)
+endif()
 
 
 # === Installation ===

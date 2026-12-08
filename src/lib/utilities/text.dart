@@ -10,6 +10,13 @@ const Map<String, String> settings = {
   "Italiano": "Impostazioni"
 };
 
+const Map<String, String> logout = {
+  "English": "Log out", 
+  "Espanol": "Finalizar la sesión", 
+  "Deutsch": "Uitloggen", 
+  "Italiano": "Disconnettersi"
+};
+
 const Map<String, String> languages = {
   "English": "Languages", 
   "Espanol": "Idiomas", 

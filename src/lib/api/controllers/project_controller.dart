@@ -27,6 +27,11 @@ class ProjectController {
     return instance!;
   }
 
+  static void reset()
+  {
+    instance = null;
+  }
+
   /// Creates a project using a given name and description, uploads it to the 
   /// server, and returns it.
   /// 

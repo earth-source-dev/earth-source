@@ -3,6 +3,7 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  auth0_flutter
   url_launcher_windows
 )
 
