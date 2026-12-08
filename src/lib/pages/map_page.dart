@@ -807,120 +807,6 @@ class Layers extends StatefulWidget
 /// The mutable state of the layers tab within the site map page.
 class _LayersState extends State<Layers>
 {
-  /// String to store the encoded contents of an image file.
-  String? imageContents;
-
-  /// Loads an image from the local file system and encodes it as a base 64
-  /// string.
-  Future<void> loadImage() async {
-    file_picker.PlatformFile? image = await file_picker.FilePicker.pickFile(
-      type: file_picker.FileType.custom,
-      allowedExtensions: ['png', 'jpg', 'jpeg'],
-    );
-
-    if (image != null) {
-      final filePath = image.path!;
-      io.File imageFile = io.File(filePath);
-      typed_data.Uint8List bytes = await imageFile.readAsBytes();
-      imageContents = convert.base64.encode(bytes);
-    }
-  }
-
-  /// Displays a modal in which the user can create a layer and upload a 
-  /// corresponding image from their files, which results in a layer being
-  /// added to the project controller.
-  void addLayer()
-  {
-    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
-    String? layerName;
-    String? layerDescription;
-    String? imageName;
-
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          scrollable: true,
-          content: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Form(
-              key: formKey,
-              child: Column(
-                children: [
-                  TextFormField(
-                    decoration: InputDecoration(
-                      labelText: text.layerName[widget.language]!,
-                    ),
-                    validator: (String? value) {
-                      if (value == null || value.isEmpty) {
-                        return text.layerNameValid[widget.language]!;
-                      }
-                      return null;
-                    },
-                    onSaved: (value) async {
-                      layerName = value!;
-                    },
-                  ),
-                  TextFormField(
-                    decoration: InputDecoration(
-                      labelText: text.layerDescription[widget.language]!,
-                    ),
-                    onSaved: (value) async {
-                      layerDescription = value!;
-                    },
-                  ),
-                  TextFormField(
-                    decoration: InputDecoration(
-                      labelText: text.layerImage[widget.language]!,
-                    ),
-                    onSaved: (value) async {
-                      imageName = value!;
-                    },
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16.0),
-                    child: ElevatedButton(
-                      onPressed: loadImage,
-                      child: Text(text.uploadImage[widget.language]!),
-                    )
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            ElevatedButton(
-              child: Text(text.createLayer[widget.language]!),
-              onPressed: () async {
-                formKey.currentState!.save();
-
-                // Access project controller and add new layer to the project.
-                final createdLayer = await widget.project.createLayer(
-                  layerName!, 
-                  layerDescription!, 
-                );
-
-                // Upload layer image encoded as a string to the database.
-                await widget.project.uploadLayerImage(
-                  createdLayer.id,
-                  imageContents!,
-                  imageName!
-                );
-
-                if (context.mounted) Navigator.of(context).pop();
-              },
-            ),
-            ElevatedButton(
-              child: Text(text.cancel[widget.language]!),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ]
-        );
-      }
-    );
-  }
-
   /// Fetches the image corresponding to a layer from the cache for display.
   Future<String> fetchImage(String layerId) async
   {
@@ -988,7 +874,11 @@ class _LayersState extends State<Layers>
                   style: IconButton.styleFrom(
                     backgroundColor: Color.fromARGB(255, 84, 122, 149)
                   ),
-                  onPressed: addLayer,
+                  onPressed: () async => createLayer(
+                    context, 
+                    widget.language, 
+                    widget.project
+                  ),
                 )
               )
             ]
@@ -1229,4 +1119,182 @@ class LayerItem extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Displays a modal in which the user can create a layer and upload the 
+/// corresponding layer image.
+Future<void> createLayer(
+  BuildContext context,
+  String language,
+  api.Project project
+) async
+{
+  // Stores encoded contents of layer image.
+  String imageContents = "";
+  // Stores layer name.
+  String layerName = "";
+  // Stores layer description.
+  String layerDescription = "";
+  // Stores layer image name.
+  String imageName = "";
+
+  // Tracks whether an image file has been successfully uploaded.
+  bool isFileAdded = false;
+
+  final GlobalKey<FormState> formKey = 
+    GlobalKey<FormState>();
+
+  await showDialog(
+    barrierDismissible: false,
+    context: context,
+    builder: (BuildContext context)
+      => StatefulBuilder(
+        builder: (
+          BuildContext context,
+          StateSetter setModalState
+        )
+          => AlertDialog(
+          scrollable: true,
+          content: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Form(
+              key: formKey,
+              child: Column(
+                children: [
+                  TextFormField(
+                    decoration: InputDecoration(
+                      labelText: text.layerName[language]!,
+                    ),
+                    validator: (String? value) {
+                      if (value == null || value.isEmpty) {
+                        return text.layerNameValid[language]!;
+                      }
+                      return null;
+                    },
+                    onSaved: (value) async {
+                      layerName = value!;
+                    },
+                  ),
+                  TextFormField(
+                    decoration: InputDecoration(
+                      labelText: text.layerDescription[language]!,
+                    ),
+                    onSaved: (value) async {
+                      layerDescription = value!;
+                    },
+                  ),
+                  TextFormField(
+                    decoration: InputDecoration(
+                      labelText: text.layerImage[language]!,
+                    ),
+                    onSaved: (value) async {
+                      imageName = value!;
+                    },
+                  ),
+                  isFileAdded 
+                  ?
+                    Center()
+                  :
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16.0),
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          file_picker.PlatformFile? image = await 
+                            file_picker.FilePicker.pickFile(
+                              type: file_picker.FileType.custom,
+                              allowedExtensions: ['png', 'jpg', 'jpeg'],
+                            );
+
+                          if (image != null) {
+                            final filePath = image.path!;
+                            io.File imageFile = io.File(filePath);
+                            typed_data.Uint8List bytes = await 
+                              imageFile.readAsBytes();
+                            imageContents = convert.base64.encode(bytes);
+
+                            setModalState(() { isFileAdded = true; });
+                          }
+                        },
+                        child: Text(text.uploadImage[language]!),
+                      )
+                    ),
+                  !isFileAdded
+                  ?
+                    Center(child: Text(
+                      "Layer must have an image uploaded!"
+                    ))
+                  :
+                    Padding(
+                      padding: .only(top: 5.0),
+                      child: Stack(
+                        alignment: AlignmentGeometry.topRight,
+                        children: <Widget>[
+                          Image.memory(
+                            convert.base64Decode(imageContents),
+                            height: 300
+                          ),
+                          Padding(
+                            padding: .all(5.0),
+                            child:
+                            IconButton(
+                              icon: Icon(Icons.delete),
+                              color: Color.fromARGB(255, 232, 237, 242),
+                              style: IconButton.styleFrom(
+                                backgroundColor: Color.fromARGB(
+                                  255, 84, 122, 149
+                                )
+                              ),
+                              onPressed: () => setModalState(() { 
+                                isFileAdded = false; 
+                                imageContents = "";
+                              }),
+                            )
+                          )
+                        ],
+                      ),
+                    ),
+                  Padding(
+                    padding: .only(top: 15.0),
+                    child: Row(
+                      mainAxisAlignment: .spaceBetween,
+                      children: [
+                    ElevatedButton(
+                      child: Text(text.createLayer[language]!),
+                      onPressed: () async {
+                        // Only allow user to submit if an image has been added.
+                        if (isFileAdded) {
+                          formKey.currentState!.save();
+
+                          // Access project controller and add new layer to the 
+                          // project.
+                          final createdLayer = await project.createLayer(
+                            layerName, 
+                            layerDescription, 
+                          );
+
+                          // Upload layer image encoded as a string to the 
+                          // database.
+                          await project.uploadLayerImage(
+                            createdLayer.id,
+                            imageContents,
+                            imageName
+                          );
+
+                          if (context.mounted) Navigator.of(context).pop();
+                        }
+                      },
+                    ),
+                    ElevatedButton(
+                      child: Text(text.cancel[language]!),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ]
+                )
+              ),
+            ]
+          ),
+        ),
+      ),
+    ),
+  ));
 }
