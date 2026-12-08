@@ -124,7 +124,20 @@ export const getPredictionJobParameters = zodQuery({
       })),
     };
   }
-})
+});
+
+export const getJobStatus = zodQuery({
+  args: {
+    jobId: zid("jobs"),
+  },
+  handler: async (ctx, args) => {
+    const job = await ctx.db.get("jobs", args.jobId);
+    if (job === null) throw new ResourceNotFoundError(`Job with ID ${args.jobId} not found.`);
+
+    return job.status;
+  },
+});
+
 
 async function updatePredictionJob(
   ctx: MutationCtx,
@@ -136,8 +149,8 @@ async function updatePredictionJob(
 )
 {
   const currStatus = await ctx.runQuery(
-    api.projects.getPredictionJobStatus,
-    { projectId, jobId },
+    api.batch.getJobStatus,
+    { jobId },
   );
 
   if (currStatus !== requiredStatus)
@@ -262,8 +275,8 @@ async function updateTrainingJob(
 )
 {
   const currStatus = await ctx.runQuery(
-    api.projects.getTrainingJobStatus,
-    { projectId, jobId },
+    api.batch.getJobStatus,
+    { jobId },
   );
 
   if (currStatus !== requiredStatus)

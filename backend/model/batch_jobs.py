@@ -166,8 +166,8 @@ def process_job(model, job_id, project_id, output_name="ebk"):
     
   #Ensure the job is ready
   job_ready = client.query(
-    "projects:getPredictionJobStatus",
-    {"jobId": job_id,"projectId": project_id}
+    "batch:getJobStatus",
+    {"jobId": job_id}
   )
   
   #Ensure that only starting jobs are processed
