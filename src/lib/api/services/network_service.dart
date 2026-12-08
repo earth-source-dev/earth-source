@@ -168,6 +168,8 @@ class NetworkService {
   /// The auth service client for Auth0
   final auth0Client = auth0.Auth0(_authServiceUrl, _authServiceClientId);
 
+  late final String jwtToken;
+
   /// Helper function that returns the client used for all network requests.
   convex.ConvexClient _getConvexClient()
     => convex.ConvexClient.instance;
@@ -207,6 +209,7 @@ class NetworkService {
 
       final convexClient = convex.ConvexClient.instance;
 
+      jwtToken = credentials.accessToken;
       await convexClient.setAuth(token: credentials.accessToken);
 
       final userExists = _parseNetworkResponse(
@@ -625,6 +628,7 @@ class NetworkService {
 
     var request = http.MultipartRequest('POST', uri);
 
+    request.headers['Authorization'] = 'Bearer $jwtToken';
     request.fields['projectId'] = projectId;
     request.fields['layerId'] = layerId;
     request.files.add(
@@ -735,6 +739,7 @@ class NetworkService {
 
     var request = http.MultipartRequest('POST', uri);
 
+    request.headers['Authorization'] = 'Bearer $jwtToken';
     request.fields['projectId'] = projectId;
     request.fields['description'] = description;
     request.fields['numPoints'] = numPoints.toString();
@@ -934,6 +939,7 @@ class NetworkService {
 
     var request = http.MultipartRequest('POST', uri);
 
+    request.headers['Authorization'] = 'Bearer $jwtToken';
     request.fields['projectId'] = projectId;
     request.fields['description'] = description;
     request.files.add(

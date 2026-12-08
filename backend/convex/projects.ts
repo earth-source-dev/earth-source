@@ -1515,8 +1515,7 @@ export const runPredictionJob = zodAction({
       }
     );
 
-    // const baseUrl = "https://earth-source-web-server.onrender.com/run";
-    const baseUrl = "https://requirement-variables-annual-introduce.trycloudflare.com"
+    const baseUrl = "https://earth-source-web-server.onrender.com/run";
     const params = new URLSearchParams({
       jobId:      createdJob._id,
       projectId:  args.projectId,
