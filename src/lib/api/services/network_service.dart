@@ -230,7 +230,7 @@ class NetworkService {
 
   Future<void> logout() async
   {
-    await auth0Client.webAuthentication(scheme: "archaeosight").logout(returnTo: 'auth0flutter://callback');
+    await auth0Client.windowsWebAuthentication().logout(appCustomURL: 'auth0flutter://callback');
     ProjectController.reset();
     AirdroidController.reset();
   }
