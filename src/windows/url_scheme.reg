@@ -1,0 +1,12 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\Software\Classes\auth0flutter]
+@="URL:ArchaeoSight Protocol"
+"URL Protocol"=""
+
+[HKEY_CURRENT_USER\Software\Classes\auth0flutter\shell]
+
+[HKEY_CURRENT_USER\Software\Classes\auth0flutter\shell\open]
+
+[HKEY_CURRENT_USER\Software\Classes\auth0flutter\shell\open\command]
+@="\"C:\\Users\\ncarlisle\\coding\\earth-source\\src\\build\\windows\\x64\\runner\\Debug\\archaeo_sight_2.exe\" \"%1\""
